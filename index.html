@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F05B2F">
+<title>ลงเวลา · TimePay</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ลงเวลา"><script>window.TIMEPAY_API="https://script.google.com/macros/s/AKfycbzlPCFfS120Eadlbame7mzimb5l4o4VF7_dSo9pcWVu-Lbyalz66L8KYUj4yxxPxLqSBg/exec"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{
+--ink:#1B1C25;--muted:#6B7080;--line:#E6E7EC;--line2:#F0F1F4;--ground:#F6F6F8;--card:#fff;
+--or:#F05B2F;--orSoft:#FFF1EB;--orLine:#F7B9A2;
+--grad:linear-gradient(160deg,#F08A3F 0%,#F0704B 55%,#F0485F 100%);
+--cash:#059669;--tip:#1D4ED8;--gold:#B7791F;--goldSoft:#FEF6E0;
+--ok:#047857;--okSoft:#E3F6EE;--warn:#8A5A00;--warnSoft:#FFF4D1;--bad:#DC2626;--grey:#64748B;--greySoft:#EEF1F5;
+--line-green:#06C755;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#E9EAEE;color:var(--ink);font-family:'IBM Plex Sans Thai',system-ui,-apple-system,sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+#app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;background:var(--ground);display:flex;flex-direction:column}
+@media (min-width:700px){#app{margin-top:16px;margin-bottom:16px;border-radius:24px;overflow:hidden;min-height:820px;box-shadow:0 10px 30px rgba(0,0,0,.12)}}
+.body{flex:1;padding-bottom:20px}
+.body.white{background:#fff}
+.row{display:flex;align-items:center;gap:10px}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:4px}.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.small{font-size:13px}.xs{font-size:12px}
+.h2{font-size:17px;font-weight:700;margin:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* หัวหน้าแรก */
+.top{background:var(--grad);color:#fff;padding:18px 18px 92px}
+.top .date{font-size:13px;opacity:.9}
+.top .hi{font-size:23px;font-weight:500;margin-top:2px}
+.top .hi b{font-weight:700}
+.top .icons{display:flex;gap:10px;align-items:center}
+.top .bell{width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;position:relative}
+.top .bell i{position:absolute;top:6px;right:7px;width:9px;height:9px;border-radius:5px;background:#FDE047;border:2px solid #F0704B}
+.av{width:40px;height:40px;border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.av.gold{background:linear-gradient(160deg,#F6C445,#D99A1E);border:2px solid rgba(255,255,255,.85)}
+.av.md{width:46px;height:46px;border-radius:23px;font-size:15px}
+.av.xl{width:78px;height:78px;border-radius:39px;font-size:26px;border:3px solid rgba(255,255,255,.85)}
+
+/* การ์ดเวลาทำงาน */
+.clockcard{margin:-74px 16px 0;position:relative;z-index:2;background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 18px rgba(27,28,37,.08);display:flex;flex-direction:column;gap:14px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.15}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:8px;padding:2px 9px;white-space:nowrap}
+.chip.site{background:#DBE7FF;color:#1E3A8A}.chip.office{background:#E0F2FE;color:#075985}
+.chip.ok{background:var(--okSoft);color:var(--ok)}.chip.or{background:var(--orSoft);color:var(--or)}
+.btn{min-height:46px;border-radius:12px;border:1px solid #DADCE2;background:#fff;font-weight:600;font-size:15px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)}
+.btn.sm{min-height:38px;font-size:14px;border-radius:10px}
+.btn.block{width:100%}
+.btn.primary{background:var(--or);border-color:var(--or);color:#fff}
+.btn.soft{background:var(--orSoft);border-color:var(--orLine);color:var(--or)}
+.clockbtn{width:100%;min-height:58px;border-radius:14px;border:0;font-size:18px;font-weight:700;color:#fff;background:var(--or);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 12px rgba(240,91,47,.28)}
+.typepick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.typepick button{min-height:84px;border-radius:16px;border:1.5px solid var(--line);background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:16px;color:var(--or)}
+.typepick button span{font-size:12px;font-weight:400;color:var(--muted)}
+
+/* ไอคอนเมนู 6 ช่อง */
+.menu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 4px;padding:22px 12px 4px}
+.gi{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;line-height:1.3;color:#4A4E5A;padding:0;position:relative;text-align:center}
+.gi .ic{width:50px;height:50px;border-radius:14px;background:linear-gradient(160deg,#F5793B,#F05B2F);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(240,91,47,.22)}
+.gi .dot{position:absolute;top:-5px;right:calc(50% - 31px);min-width:19px;height:19px;border-radius:10px;background:#DC2626;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--ground)}
+
+/* การ์ดลัด */
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px 16px 0}
+.qc{background:#fff;border:0;border-radius:14px;box-shadow:0 2px 8px rgba(27,28,37,.06);display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer;font-size:16px;font-weight:500;text-align:left}
+.qc .qi{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ส่วนเนื้อหาแบบแผ่นขาว */
+.sheetsec{background:#fff;border-radius:24px 24px 0 0;margin-top:20px;padding:18px 0 24px;display:flex;flex-direction:column;gap:14px}
+.sechd{display:flex;align-items:center;gap:10px;padding:0 16px}
+.sechd .si{width:36px;height:36px;border-radius:18px;background:var(--orSoft);color:var(--or);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sechd a,.link{color:var(--or);font-weight:600;font-size:14px;margin-left:auto;cursor:pointer;text-decoration:none;background:none;border:0;padding:0}
+/* ข่าวสาร */
+.news{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 4px;scrollbar-width:none}
+.news::-webkit-scrollbar{display:none}
+.nc{flex:0 0 86%;scroll-snap-align:center;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(27,28,37,.08);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;border:0;padding:0;text-align:left}
+.nc .art{height:120px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}
+.nc .art:after{content:'';position:absolute;right:-30px;bottom:-40px;width:140px;height:140px;border-radius:70px;background:rgba(255,255,255,.14)}
+.nc .art .k{font-size:12px;font-weight:600;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;align-self:flex-start}
+.nc .art .tt{font-size:19px;font-weight:700;line-height:1.3;position:relative;z-index:1}
+.nc .meta{padding:12px 16px 14px;display:flex;flex-direction:column;gap:4px}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:4px;background:#E2E3E8}
+.dots i.on{background:var(--or);width:16px}
+/* รายการย่อ/ขยาย */
+.fold{padding:0 16px}
+.foldhd{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.foldhd svg.chev{color:#9A9EAA;margin-left:auto;transition:transform .15s}
+.foldhd.open svg.chev{transform:rotate(180deg)}
+.kvl{display:flex;flex-direction:column;margin-top:6px}
+.kvl .r{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line2);font-size:15px}
+.kvl .r:last-child{border-bottom:0}
+.kvl .r svg{color:#8A8E9A;flex-shrink:0}
+.kvl .r b{margin-left:auto;font-size:16px}
+
+/* แถบล่าง 6 ปุ่ม */
+.nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:4px 2px calc(6px + env(safe-area-inset-bottom));z-index:30}
+.nav .in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#9A9EAA;min-height:56px;justify-content:center;cursor:pointer;padding:0}
+.nav button.on{color:var(--or);font-weight:600}
+
+/* หน้าย่อย */
+.subtop{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);height:56px;display:flex;align-items:center;justify-content:center}
+.subtop .t{font-size:17px;font-weight:700}
+.subtop .back{position:absolute;left:6px;top:6px;width:44px;height:44px;border:0;background:none;color:var(--or);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.main{padding:16px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);padding:0 16px;background:#fff}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 2px 9px;font-size:16px;color:var(--muted);cursor:pointer}
+.tabs button.on{color:var(--or);border-bottom-color:var(--or);font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line2);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted)}
+.hist .item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line2)}
+.hist .item:last-child{border-bottom:0}
+.notice{border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.55;background:var(--orSoft);color:#9A3412}
+
+/* Wallet */
+.wcard{border-radius:20px;padding:16px 18px;color:#fff;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+.wcard:after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:60px;background:rgba(255,255,255,.12)}
+.wcard .lb{font-size:13px;opacity:.92}
+.wcard .amt{font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+.wcard .amt small{font-size:15px;font-weight:600;margin-left:4px}
+.wcard .sub{font-size:12.5px;opacity:.92}
+.wcard.cash{background:linear-gradient(150deg,#10B981,#047857)}
+.wcard.tip{background:linear-gradient(150deg,#3B82F6,#1E40AF)}
+.wcard.tok{background:linear-gradient(150deg,#F6C445,#C68A12)}
+.wcard .acts{display:flex;gap:8px;margin-top:10px;position:relative;z-index:1}
+.wcard .acts button{flex:1;min-height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer}
+
+/* Learn */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:40px 20px}
+.empty .t1{color:var(--or);font-size:18px;font-weight:600;margin-top:10px}
+.story{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.story .pic{height:120px;border-radius:12px;background:linear-gradient(135deg,#FFE3D6,#FFD0BD);display:flex;align-items:center;justify-content:center;color:var(--or)}
+.fab{position:sticky;bottom:72px;margin:0 16px 0 auto;align-self:flex-end;z-index:25;border:0;border-radius:999px;background:var(--or);color:#fff;font-weight:600;padding:12px 18px;display:flex;align-items:center;gap:6px;box-shadow:0 6px 14px rgba(240,91,47,.35);cursor:pointer}
+.course{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.course:last-child{border-bottom:0}
+.course .ci{width:44px;height:44px;border-radius:12px;background:var(--orSoft);color:var(--or);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* Portfolio */
+.phead{background:var(--grad);color:#fff;padding:18px 18px 26px;position:relative}
+.phead .back{position:absolute;left:6px;top:8px;width:44px;height:44px;border:0;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.phead .ttl{text-align:center;font-weight:700;font-size:17px;margin-bottom:14px}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat3 div,.stat2 div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+.stat3 b,.stat2 b{display:block;font-size:22px}
+.stat3 span,.stat2 span{font-size:12px;color:var(--muted)}
+.stat2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{height:8px;border-radius:4px;background:#EEF0F3;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);border-radius:4px}
+.sect{font-size:16px;font-weight:700;margin:4px 0 -4px}
+
+/* Contact */
+.search{margin:12px 16px 4px;display:flex;align-items:center;gap:8px;background:#F2F3F6;border-radius:14px;padding:0 14px;height:46px;color:#9A9EAA}
+.search input{border:0;background:none;outline:0;flex:1;font-size:15px;color:var(--ink)}
+.grp{display:flex;align-items:center;gap:6px;padding:14px 16px 4px;font-weight:600;color:var(--ink)}
+.ct{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer}
+.ct .call{width:42px;height:42px;border-radius:21px;border:1px solid var(--orLine);background:var(--orSoft);color:var(--or);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+
+/* หน้าต่างล่าง */
+.modal{position:fixed;inset:0;background:rgba(27,28,37,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.grab{width:44px;height:5px;border-radius:3px;background:#D9DAE0;margin:-4px auto 0}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg2 button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:16px;cursor:pointer;color:var(--muted)}
+.seg2 button.on{border-color:var(--or);background:var(--orSoft);color:var(--or)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.inp{min-height:48px;border-radius:12px;border:1px solid #DADCE2;background:#fff;padding:10px 12px;font-size:16px;width:100%}
+textarea.inp{min-height:90px;resize:vertical}
+.inp:focus{outline:2px solid var(--or);border-color:var(--or)}
+.iconbtn{width:40px;height:40px;border:0;background:none;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#6B7080}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1B1C25;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:80;max-width:90%;text-align:center}
+/* ---- รอบ 3: การ์ดเมนูแบบภาพที่ 2 ---- */
+.top{padding-bottom:84px}
+.menucard{margin:-66px 16px 0;position:relative;z-index:2;background:#fff;border-radius:20px;padding:18px 14px 20px;box-shadow:0 6px 18px rgba(27,28,37,.08);display:flex;flex-direction:column;gap:16px}
+.menucard .mh{padding:0 4px;display:flex;flex-direction:column;gap:2px}
+.menucard .mh b{font-size:19px}
+.menu4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px}
+.menu4 .gi{font-size:13px;font-weight:600;color:var(--ink)}
+.menu4 .gi .ic{width:58px;height:58px;border-radius:16px}
+.menu4 .gi .dot{right:calc(50% - 36px);border-color:#fff}
+.livechip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ok);background:var(--okSoft);border-radius:999px;padding:3px 10px;align-self:flex-start}
+.livechip i{width:7px;height:7px;border-radius:4px;background:var(--ok)}
+/* ข่าวสารแบบแบนเนอร์ */
+.banner{flex:0 0 88%;scroll-snap-align:center;border:0;border-radius:16px;padding:16px 18px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;position:relative;overflow:hidden;color:#1B1C25}
+.banner .bt{font-size:20px;font-weight:700;line-height:1.3;color:var(--or);position:relative;z-index:1;max-width:78%}
+.banner .bs{font-size:13px;color:#4A4E5A;position:relative;z-index:1;max-width:78%}
+.banner .bb{align-self:flex-start;background:var(--or);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;position:relative;z-index:1}
+.banner .bi{position:absolute;right:10px;bottom:10px;width:76px;height:76px;border-radius:38px;background:rgba(255,255,255,.7);color:var(--or);display:flex;align-items:center;justify-content:center}
+.sechd .more{color:var(--or);font-weight:600;font-size:14px;margin-left:auto;cursor:pointer;background:none;border:0;padding:0;display:flex;align-items:center;gap:2px}
+/* แถบล่าง 2 ปุ่ม */
+.nav2 .in{display:grid;grid-template-columns:1fr 1fr}
+/* ฟอร์มลางาน */
+.form{padding:16px;display:flex;flex-direction:column;gap:16px;padding-bottom:110px}
+.frow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.lbl{font-size:14px;color:var(--muted)}
+.req{color:var(--or)}
+.sel{position:relative}
+.sel select{appearance:none;-webkit-appearance:none;width:100%;min-height:50px;border-radius:12px;border:1px solid #DADCE2;background:#fff;padding:0 40px 0 14px;font-size:16px;color:var(--ink);font-family:inherit}
+.sel select:invalid{color:#9A9EAA}
+.sel svg{position:absolute;right:12px;top:14px;color:#6B7080;pointer-events:none}
+.seg3{display:flex;border:1px solid #DADCE2;border-radius:12px;overflow:hidden;min-height:50px}
+.seg3 button{border:0;background:#fff;padding:0 16px;font-size:16px;cursor:pointer;color:var(--ink)}
+.seg3 button.on{background:var(--orSoft);color:var(--or);box-shadow:inset 0 0 0 1.5px var(--or);border-radius:12px;font-weight:600}
+.datef{position:relative}
+.datef input{width:100%;min-height:50px;border-radius:12px;border:1px solid #DADCE2;background:#fff;padding:0 14px;font-size:16px;font-family:inherit;color:var(--ink)}
+.drop{border:1.5px dashed #CDD0D8;border-radius:14px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#9A9EAA;cursor:pointer;background:#fff}
+.stickyfoot{position:sticky;bottom:0;background:#fff;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line2);z-index:20}
+.err{color:var(--bad);font-size:12.5px}
+/* Calendar */
+.wk{display:grid;grid-template-columns:62px repeat(7,minmax(0,1fr));font-size:12px}
+.wk>div{padding:5px 2px;border-bottom:1px solid var(--line2);text-align:center;display:flex;align-items:center;justify-content:center;min-height:40px}
+.wk .hd{background:#F2F3F6;color:var(--muted);font-weight:600;flex-direction:column;gap:0;min-height:44px}
+.wk .hd.today{color:var(--or);box-shadow:inset 0 -3px 0 var(--or)}
+.wk .nm{justify-content:flex-start;padding-left:8px;font-weight:600;gap:4px}
+.cell{width:100%;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.cell.site{background:#1D4ED8;color:#fff}.cell.office{background:#BFDBFE;color:#1E3A8A}.cell.leave{background:#E2E8F0;color:#64748B}
+.count4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.count4 div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}
+.count4 b{display:block;font-size:22px}.count4 span{font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* รายการเมนู (เพิ่มเติม / การดำเนินการ) */
+.mlist .mi{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line2);cursor:pointer;background:#fff;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font-size:15.5px}
+.mlist .mi:last-child{border-bottom:0}
+.mlist .mi .mic{width:40px;height:40px;border-radius:12px;background:var(--orSoft);color:var(--or);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mlist .mi .badge{background:var(--bad);color:#fff;border-radius:10px;font-size:11.5px;font-weight:700;padding:1px 7px}
+
+/* ---- รอบ 4: แถบล่าง 6 ปุ่ม / Level Up / ภาษา ---- */
+.nav{border-radius:0 0 0 0}
+.nav button svg{stroke-width:1.6}
+.nav button.on svg{stroke-width:2}
+@media (min-width:700px){.nav{border-radius:0 0 24px 24px}}
+.dash{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;display:flex;flex-direction:column;gap:16px}
+.ringwrap{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:132px;height:132px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ring .c b{font-size:36px;color:var(--or)}
+.ring .c span{font-size:12px;color:var(--muted)}
+.lvbadge{display:inline-flex;align-items:center;gap:6px;background:var(--okSoft);color:var(--ok);font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px;align-self:flex-start}
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:120px;padding-top:6px}
+.bars .b{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:12px;color:var(--muted)}
+.bars .b i{display:block;width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:var(--orLine)}
+.bars .b.now i{background:var(--or)}
+.bars .b em{font-style:normal;font-weight:700;color:var(--ink);font-size:12.5px}
+.bars .b.zero i{background:#E6E7EC}
+.rec{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px}
+.chk .bx{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--okSoft);color:var(--ok)}
+.chk .bx.no{background:#F2F3F6;color:#B4B8C2}
+.langseg{display:flex;border:1px solid #DADCE2;border-radius:10px;overflow:hidden;margin-left:auto}
+.langseg button{border:0;background:#fff;padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted)}
+.langseg button.on{background:var(--or);color:#fff}
+.mehead{background:var(--grad);color:#fff;padding:22px 18px 26px;display:flex;align-items:center;gap:14px}
+
+/* ---- รอบ 5: ปฏิทินรายเดือน / Learn ลิงก์ / แจ้งเตือน / ออฟไลน์ ---- */
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mgrid .wd{text-align:center;font-size:12px;color:var(--muted);font-weight:600;padding:4px 0}
+.mgrid .wd.sun{color:var(--bad)}
+.dc{min-height:50px;border-radius:12px;border:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:6px 0 4px;cursor:pointer;font-size:14.5px;font-weight:600;color:var(--ink);position:relative}
+.dc.mute{visibility:hidden}
+.dc.sun{color:var(--bad)}
+.dc.today{box-shadow:inset 0 0 0 2px var(--or)}
+.dc.sel{background:var(--or);color:#fff}
+.dc .dts{display:flex;gap:3px;height:6px}
+.dc .dts i{width:6px;height:6px;border-radius:3px}
+.dc .pb{width:70%;height:5px;border-radius:3px}
+.dc .lc{position:absolute;top:2px;right:4px;font-size:9.5px;font-weight:700;color:#64748B}
+.dc.sel .lc{color:#fff}
+.i-pra{background:#E0A100}.i-hol{background:#DC2626}.i-leave{background:#94A3B8}.i-pay{background:#059669}.i-bd{background:#EC4899}
+.fchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.fchips::-webkit-scrollbar{display:none}
+.fchips button{flex-shrink:0;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:6px}
+.fchips button.on{background:var(--orSoft);border-color:var(--or);color:var(--or);font-weight:700}
+.upc{background:linear-gradient(120deg,#FFF3E8,#FFE6D8);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.upc .ur{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;border:0;cursor:pointer;text-align:left;width:100%}
+.evt{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
+.evt i{width:10px;height:10px;border-radius:5px;flex-shrink:0}
+.lk{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.lk .th{height:96px;display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
+.lk .th .src{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.35);border-radius:6px;font-size:11.5px;font-weight:600;padding:2px 8px}
+.lk .th .pl{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.lk .bd{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.catchip{display:inline-flex;align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 8px}
+.avs{display:flex;align-items:center}
+.avs .av{width:24px;height:24px;font-size:9.5px;border:2px solid #fff;margin-left:-6px}
+.avs .av:first-child{margin-left:0}
+.hbar{display:grid;grid-template-columns:118px 1fr 26px;align-items:center;gap:8px;font-size:13px}
+.hbar .t{height:10px;border-radius:5px;background:#F0F1F4;overflow:hidden}
+.hbar .t i{display:block;height:100%;border-radius:5px}
+.bellbtn{border:0;cursor:pointer;color:#fff}
+.nt{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid var(--line2);background:#fff;cursor:pointer;width:100%;border-left:0;border-right:0;border-top:0;text-align:left}
+.nt.unread{background:#FFF7F2}
+.nt .ni{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nt .ud{width:9px;height:9px;border-radius:5px;background:var(--or);margin-top:6px;flex-shrink:0}
+.offbar{background:#334155;color:#fff;font-size:13px;padding:8px 14px;display:flex;align-items:center;gap:8px}
+.qchip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#9A3412;background:#FFEDD5;border-radius:999px;padding:3px 10px;align-self:flex-start}
+
+/* ---- รอบ 6: เข้าสู่ระบบ / แอดมิน / ใบลาใหม่ ---- */
+.lhero{background:var(--grad);color:#fff;padding:22px 20px 70px;position:relative}
+.lhero .co{font-size:13px;opacity:.92}
+.lhero .tt{font-size:26px;font-weight:700;margin-top:4px}
+.lhero .st{font-size:14px;opacity:.92;margin-top:4px}
+.lhero .lang{position:absolute;right:16px;top:18px;display:flex;background:rgba(255,255,255,.2);border-radius:10px;overflow:hidden}
+.lhero .lang button{border:0;background:none;color:#fff;font-weight:700;font-size:13px;padding:6px 12px;cursor:pointer}
+.lhero .lang button.on{background:#fff;color:var(--or)}
+.whocard{margin:-50px 16px 0;position:relative;z-index:2;background:#fff;border-radius:20px;padding:18px 12px;box-shadow:0 6px 18px rgba(27,28,37,.08)}
+.whogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px}
+.whogrid button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);padding:6px 0;border-radius:14px}
+.whogrid button:active{background:var(--orSoft)}
+.whogrid .av{width:62px;height:62px;border-radius:31px;font-size:20px}
+.pinwrap{padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.pdots{display:flex;gap:14px}
+.pdots i{width:16px;height:16px;border-radius:8px;border:2px solid var(--orLine);background:#fff}
+.pdots i.f{background:var(--or);border-color:var(--or)}
+.ppad{display:grid;grid-template-columns:repeat(3,72px);gap:16px 26px;justify-content:center}
+.ppad button{width:72px;height:72px;border-radius:36px;border:0;background:#F4F5F7;font-size:26px;font-weight:600;cursor:pointer;color:var(--ink)}
+.ppad button:active{background:var(--orSoft);color:var(--or)}
+.ppad span{width:72px;height:72px}
+.ppad .del{background:none;font-size:22px;color:var(--muted)}
+.arow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.arow:last-child{border-bottom:0}
+.seg2s{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2s button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg2s button.on{border-color:var(--or);background:var(--orSoft);color:var(--or)}
+.thumb{width:100%;max-height:160px;object-fit:cover;border-radius:12px}
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line2);font-size:14px}
+.hrow:last-child{border-bottom:0}
+.xbtn{border:0;background:none;color:var(--muted);cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+/* ---- ใช้งานจริง ---- */
+.spin{width:28px;height:28px;border:3px solid #FFD9C9;border-top-color:var(--or);border-radius:50%;animation:sp 1s linear infinite;margin:24px auto}@keyframes sp{to{transform:rotate(360deg)}}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.chip.leave{background:var(--greySoft);color:var(--grey)}.chip.bad{background:#FDECEC;color:var(--bad)}.chip.warn{background:var(--warnSoft);color:var(--warn)}.chip.gold{background:var(--goldSoft);color:var(--gold)}
+.chip.none{background:#FDECEC;color:var(--bad)}
+.btn.danger{color:var(--bad);border-color:#F3C2C2}
+.btn:disabled{opacity:.5}
+.segrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.opt{min-height:36px;border-radius:10px;border:1px solid #DADCE2;background:#fff;font-weight:600;font-size:13px;cursor:pointer;padding:0 10px}
+.opt.on{background:var(--or);border-color:var(--or);color:#fff}
+.pcard{padding:14px;display:flex;flex-direction:column;gap:8px}
+a.btn{text-decoration:none}
+.item.btnrow{width:100%;border-left:0;border-right:0;border-top:0;background:#fff;cursor:pointer;text-align:left;font:inherit}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+<script>
+(function () {
+'use strict';
+var API_URL = window.TIMEPAY_API || '';
+var HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+
+/* ---------- ไอคอน ---------- */
+function svg(p, s) { return '<svg width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+var P = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  team: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c1.9.6 3.1 2.4 3.5 5.2"/>',
+  contact: '<rect x="5" y="3" width="15" height="18" rx="2.5"/><circle cx="12.5" cy="10" r="2.6"/><path d="M8.5 17c.6-2 2.2-3.2 4-3.2s3.4 1.2 4 3.2"/><path d="M3 7.5h3M3 12h3M3 16.5h3"/>',
+  wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M16 13.5h2"/>',
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  swap: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+  idea: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>',
+  port: '<rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/><path d="M11 12.5v2h2v-2"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  chev: '<path d="M6 9l6 6 6-6"/>',
+  site: '<path d="M12 21s-6.5-5.4-6.5-11a6.5 6.5 0 0 1 13 0c0 5.6-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  office: '<rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  cap: '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2v-4"/><path d="M21.5 9.5v5"/>',
+  chat: '<path fill="currentColor" stroke="none" d="M12 4C7 4 3 7.2 3 11.2c0 3.6 3.2 6.6 7.5 7.1l-.4 2.2c-.1.4.3.7.7.5 2.6-1.4 6.7-4.2 8.3-6.4.9-1.1 1.4-2.2 1.4-3.4C21 7.2 17 4 12 4z"/>',
+  phone: '<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5L16 14l4 1.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>',
+  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5h3.8a1.8 1.8 0 0 1 0 3.6H10.2a1.8 1.8 0 0 0 0 3.6h4.3M12 7.5v1.8M12 16.7v1.8"/>',
+  ot: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M9.5 3h5M12 3v2.5"/>',
+  doc: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1"/>',
+  lvl: '<path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M14 8h4v4"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.7 5.4 3.7 8.5s-1.2 5.9-3.7 8.5c-2.5-2.6-3.7-5.4-3.7-8.5s1.2-5.9 3.7-8.5z"/>',
+  wifioff: '<path d="M3 3l18 18"/><path d="M8.8 16a5 5 0 0 1 6.4 0M5.5 12.5a9.5 9.5 0 0 1 4-2.3M14.6 10.3a9.5 9.5 0 0 1 3.9 2.2M2.5 9a14 14 0 0 1 4.2-2.7M11 5.6A14 14 0 0 1 21.5 9"/><circle cx="12" cy="19.2" r="1"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  right: '<path d="M9 5l7 7-7 7"/>',
+  logout: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
+  megaphone: '<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+  send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>'
+};
+function ic(n, s) { return svg(P[n], s); }
+
+/* ---------- ตัวช่วย ---------- */
+var MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var MONF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+var DOW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+var DOWL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+var LEAVE_TYPES = ['ลากิจ', 'ลาป่วย', 'ลาพักร้อน', 'ลาคลอด', 'ลาอื่น ๆ'];
+var CATS = [['ความรู้ทุเรียน', '#059669'], ['ความรู้เรื่องออนไลน์', '#2563EB'], ['ความรู้ Mindset', '#9333EA'], ['ความรู้ AI', '#F05B2F'], ['อื่น ๆ', '#64748B']];
+function catColor(c) { var x = CATS.filter(function (k) { return k[0] === c; })[0]; return x ? x[1] : '#64748B'; }
+function $(s) { return document.querySelector(s); }
+function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function money(n) { n = Number(n) || 0; var a = Math.abs(n); return (n < 0 ? '−' : '') + a.toLocaleString('en-US', { minimumFractionDigits: a % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+function tk(n) { return (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+function hrs(h) { h = Number(h) || 0; var a = Math.floor(h + 1e-9), m = Math.round((h - a) * 60); if (m === 60) { a++; m = 0; } return a + ' ชม.' + (m ? ' ' + m + ' น.' : ''); }
+function pad(n) { return ('0' + n).slice(-2); }
+function pd(s) { var p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2] || 1); }
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+var SRV_DAY = null;
+function today() { return SRV_DAY || ymd(new Date()); }
+function nowStamp() { var d = new Date(); return ymd(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function addDays(s, n) { var d = pd(s); d.setDate(d.getDate() + n); return ymd(d); }
+function addMonths(ym, n) { var d = pd(ym + '-01'); d.setMonth(d.getMonth() + n); return ymd(d).slice(0, 7); }
+function weekStart(s) { var d = pd(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); }
+function thDate(s, wd) { if (!s) return ''; var d = pd(s); return (wd ? DOW[d.getDay()] + ' ' : '') + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + (d.getFullYear() + 543); }
+function longDate(s) { var d = pd(s); return DOWL[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + (d.getFullYear() + 543); }
+function rangeTh(a, b) { return (!b || a === b) ? thDate(a, true) : thDate(a, true) + ' – ' + thDate(b, true); }
+function weekLabel(wk) { var a = pd(wk), b = pd(addDays(wk, 6)); return a.getDate() + (a.getMonth() !== b.getMonth() ? ' ' + MON[a.getMonth()] : '') + ' – ' + b.getDate() + ' ' + MON[b.getMonth()] + ' ' + (b.getFullYear() + 543); }
+function stampTh(ts) { if (!ts) return ''; var d = String(ts).slice(0, 10); return (d === today() ? 'วันนี้' : thDate(d)) + (String(ts).length > 11 ? ' ' + String(ts).slice(11, 16) : ''); }
+function av(p, cls) { p = p || {}; return '<span data-nt class="av ' + (cls || '') + '"' + (cls && cls.indexOf('gold') >= 0 ? '' : ' style="background:' + esc(p.color || '#F05B2F') + '"') + '>' + esc(String(p.name || '').slice(0, 2)) + '</span>'; }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function sjson(k, v) { if (v === undefined) { try { return JSON.parse(store(k) || 'null'); } catch (e) { return null; } } store(k, v === null ? null : JSON.stringify(v)); }
+function typeChip(t) {
+  if (!t) return '';
+  var c = t === 'หน้างาน' ? 'site' : t === 'ออฟฟิศ' ? 'office' : 'leave';
+  return '<span class="chip ' + c + '">' + esc(t) + '</span>';
+}
+function subtop(t, back) { return '<div class="subtop"><button type="button" class="back" data-go="' + (back || 'home') + '" aria-label="กลับ">' + ic('back', 26) + '</button><span class="t">' + esc(t) + '</span></div>'; }
+function spin() { return '<div class="spin"></div>'; }
+function mhead(t) { return '<div class="grab"></div><div class="between"><span class="h2">' + esc(t) + '</span><button type="button" class="iconbtn" data-close="1" aria-label="ปิด">' + ic('close', 22) + '</button></div>'; }
+function sel(id, opts, cur) { return '<div class="sel"><select id="' + id + '">' + opts.map(function (o) { o = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + ic('chev', 22) + '</div>'; }
+
+/* ---------- เรียกเซิร์ฟเวอร์ ---------- */
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (res, rej) {
+    function fail(e) {
+      var msg = (e && e.message) || String(e);
+      if (/LOGIN/.test(msg)) { S.token = null; S.me = null; store('tp_token', null); loadBoot(); render(); }
+      var err = new Error(msg.replace(/^(Error|Exception):\s*/, ''));
+      err.net = /network|fetch|connect|timeout|offline|NetworkError|Load failed/i.test(msg) || !navigator.onLine;
+      rej(err);
+    }
+    if (HAS_GAS) {
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(fail);
+      r[fn].apply(r, args);
+    } else if (API_URL) {
+      fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j.ok) res(j.data); else fail(new Error(j.error)); })
+        .catch(function (e) { fail(new Error('network ' + (e && e.message || ''))); });
+    } else fail(new Error('ยังไม่ได้ตั้งลิงก์เซิร์ฟเวอร์'));
+  });
+}
+function api(fn) { var a = Array.prototype.slice.call(arguments, 1); return call.apply(null, [fn, S.token].concat(a)); }
+var toastT;
+function toast(m) { var t = $('#toast'); t.textContent = trStr(m); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200); }
+function fail(e) { toast(e && e.message ? e.message : String(e)); }
+
+/* ---------- คิวออฟไลน์ ---------- */
+function queue() { return sjson('tp_q') || []; }
+function enqueue(op) { var q = queue(); op.id = 'o' + Date.now() + Math.random().toString(36).slice(2, 6); op.time = nowStamp(); q.push(op); sjson('tp_q', q); }
+var syncing = false;
+function flush() {
+  var q = queue();
+  if (!q.length || syncing || !S.token || !navigator.onLine) return Promise.resolve();
+  syncing = true;
+  return api('syncQueue', q).then(function (res) {
+    var done = res.map(function (r) { return r.id; });
+    sjson('tp_q', queue().filter(function (o) { return done.indexOf(o.id) < 0; }));
+    var bad = res.filter(function (r) { return !r.ok; });
+    toast('มีสัญญาณแล้ว · ส่งรายการที่รอไว้ ' + (res.length - bad.length) + ' รายการ' + (bad.length ? ' · มีปัญหา: ' + bad[0].error : ''));
+    syncing = false; loadHome();
+  }).catch(function () { syncing = false; });
+}
+window.addEventListener('online', function () { S.online = true; render(); flush(); });
+window.addEventListener('offline', function () { S.online = false; render(); });
+
+/* ---------- สถานะ ---------- */
+var S = {
+  token: store('tp_token'), me: sjson('tp_me'), boot: null, view: 'home', online: navigator.onLine !== false, lang: 'th',
+  home: sjson('tp_home'), pin: '', pinFor: null, pinErr: '', busy: false,
+  lv: null, lvErr: '', month: null, calYm: null, calSel: null, calWho: '', team: null, contacts: null, q: '',
+  lvl: null, notices: null, learn: null, ltab: 'home', lcat: 'all', prof: null, ptab: 'weeks', tokens: null, wtab: 'cash',
+  A: { date: null, day: null, wk: null, week: null, events: null, ideas: null, yellow: null, people: null, settings: null, sv: {}, hType: 'วันพระ', lvRep: false }
+};
+try { var _l = store('tp_lang'); if (_l === 'en' || _l === 'th') S.lang = _l; } catch (e) { /* ignore */ }
+function seenIds() { return sjson('tp_seen') || []; }
+function unread() { var s = seenIds(); return (S.notices || []).filter(function (n) { return s.indexOf(n.id) < 0; }).length; }
+
+/* ---------- หน้า ---------- */
+var VIEWS;
+var NAV = [['home', 'home', 'หน้าแรก'], ['cal', 'cal', 'ปฏิทิน'], ['team', 'team', 'ทีม'], ['contact', 'contact', 'Contact'], ['wallet', 'wallet', 'Wallet'], ['me', 'me', 'ฉัน']];
+function navView() {
+  var on = NAV.some(function (x) { return x[0] === S.view; }) ? S.view : (/^(port|prof)$/.test(S.view) ? 'me' : 'home');
+  return '<nav class="nav" aria-label="เมนูหลัก"><div class="in">' + NAV.map(function (x) {
+    return '<button type="button" data-go="' + x[0] + '" class="' + (on === x[0] ? 'on' : '') + '"' + (on === x[0] ? ' aria-current="page"' : '') + '>' + ic(x[1], 25) + '<span>' + x[2] + '</span></button>';
+  }).join('') + '</div></nav>';
+}
+function render() {
+  var app = $('#app');
+  document.documentElement.lang = S.lang;
+  if (!S.token || !S.me) { app.innerHTML = '<div class="body' + (S.pinFor != null ? ' white' : '') + '">' + loginView() + '</div>'; i18n(app); return; }
+  var v = S.view, h = (VIEWS[v] || homeView)();
+  var white = /^(learn|contact|leave|noti)$/.test(v);
+  var q = queue().length;
+  var ob = S.online ? '' : '<div class="offbar">' + ic('wifioff', 16) + '<span>ไม่มีสัญญาณ · ลงเวลาได้ตามปกติ' + (q ? ' · รอส่ง ' + q + ' รายการ' : '') + '</span></div>';
+  app.innerHTML = ob + '<div class="body' + (white ? ' white' : '') + '">' + h + '</div>' + (v !== 'leave' ? navView() : '');
+  i18n(app);
+  var n = document.getElementById('news');
+  if (n) n.addEventListener('scroll', function () {
+    var w = n.firstElementChild ? n.firstElementChild.getBoundingClientRect().width + 12 : 1;
+    var i = Math.round(n.scrollLeft / w);
+    Array.prototype.forEach.call(document.querySelectorAll('#ndots i'), function (d, k) { d.className = k === i ? 'on' : ''; });
+  });
+}
+function go(v, opt) {
+  closeModal();
+  if (v === 'clock') { if (S.view !== 'home') { S.view = 'home'; render(); loadHome(); } openClock(); return; }
+  if (v === 'admin' && !(S.me && S.me.admin)) v = 'home';
+  if (/^a_/.test(v) && !(S.me && S.me.admin)) v = 'home';
+  S.view = v; window.scrollTo(0, 0);
+  if (v === 'leave') { S.lvErr = ''; S.lv = { type: '', span: 'day', date: (opt && opt.date) || today(), dateTo: (opt && opt.date) || today(), from: '13:00', to: '17:00', note: '', other: '' }; }
+  render();
+  var L = LOAD[v]; if (L) L(opt);
+}
+var LOAD = {
+  home: function () { loadHome(); loadNotices(); },
+  cal: function (o) { S.calYm = (o && o.ym) || S.calYm || today().slice(0, 7); if (!S.calSel) S.calSel = today(); loadMonth(); },
+  team: function () { api('getTeam').then(function (t) { S.team = t; if (S.view === 'team') render(); }).catch(fail); },
+  contact: function () { api('getContacts').then(function (c) { S.contacts = c; if (S.view === 'contact') render(); }).catch(fail); },
+  wallet: function () { loadHome(); loadTokens(); loadProf(); },
+  docs: function () { loadProf(); },
+  eve: function () { loadHome(); loadProf(); },
+  yc: function () { api('getLevelUp').then(function (l) { S.lvl = l; if (S.view === 'yc') render(); }).catch(fail); },
+  noti: function () { loadNotices(); },
+  learn: function () { loadLearn(); },
+  port: function () { loadProf(); loadLearn(); },
+  prof: function () { loadProf(); },
+  ideas: function () { loadTokens(); },
+  admin: function () { loadHome(); },
+  a_day: function () { var A = S.A; if (!A.date) A.date = today(); A.day = null; render(); api('adminDay', A.date).then(function (d) { A.day = d; render(); }).catch(fail); },
+  a_pay: function () { var A = S.A; if (!A.wk) A.wk = weekStart(today()); A.week = null; render(); api('adminWeek', A.wk).then(function (d) { A.week = d; render(); }).catch(fail); loadEvents(); },
+  a_idea: function () { S.A.ideas = null; api('getTokens').then(function (d) { S.A.ideas = d; render(); }).catch(fail); },
+  a_lvl: function () { S.A.yellow = null; api('adminYellowList').then(function (d) { S.A.yellow = d; render(); }).catch(fail); },
+  a_team: function () { S.A.people = null; api('adminPeople').then(function (d) { S.A.people = d; render(); }).catch(fail); },
+  a_set: function () { S.A.settings = null; S.A.sv = {}; api('adminSettings').then(function (d) { S.A.settings = d; render(); }).catch(fail); loadEvents(); }
+};
+function loadHome() {
+  if (!S.token) return;
+  api('getHome').then(function (h) {
+    if (h.today) SRV_DAY = h.today;
+    S.home = h; sjson('tp_home', h); S.me = h.me; sjson('tp_me', h.me);
+    if (/^(home|wallet|eve|admin)$/.test(S.view)) render();
+  }).catch(function (e) { if (!e.net) fail(e); });
+}
+function loadNotices() { api('getNotices').then(function (n) { S.notices = n; if (S.view === 'home' || S.view === 'noti') render(); }).catch(function () {}); }
+function loadMonth() { S.month = S.month && S.month.ym === S.calYm ? S.month : null; render(); api('getMonth', S.calYm).then(function (m) { if (m.ym === S.calYm) { S.month = m; if (S.view === 'cal') render(); } }).catch(fail); }
+function loadTokens() { api('getTokens').then(function (t) { S.tokens = t; if (/^(wallet|ideas)$/.test(S.view)) render(); }).catch(fail); }
+function loadProf() { api('getProfile').then(function (p) { S.prof = p; if (/^(wallet|docs|eve|port|prof)$/.test(S.view)) render(); }).catch(fail); }
+function loadLearn() { api('getLearn').then(function (l) { S.learn = l; if (/^(learn|port)$/.test(S.view)) render(); }).catch(fail); }
+function loadEvents() { api('adminEvents').then(function (e) { S.A.events = e; if (/^a_(pay|set)$/.test(S.view)) render(); }).catch(fail); }
+
+/* ---------- เข้าสู่ระบบ ---------- */
+function start() {
+  if (S.token && S.me) { go('home'); flush(); }
+  else { loadBoot(); render(); }
+}
+function loadBoot() {
+  call('getBoot').then(function (b) { S.boot = b; render(); }).catch(function (e) {
+    $('#app').innerHTML = '<div class="main center" style="min-height:80vh"><b>เปิดแอปไม่ได้</b><span class="muted small">' + esc(e.message) + '</span><button type="button" class="btn" data-act="reload">ลองใหม่</button></div>';
+    i18n($('#app'));
+  });
+}
+function langSeg() { return '<div class="lang"><button type="button" data-lang="th" class="' + (S.lang === 'th' ? 'on' : '') + '">TH</button><button type="button" data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">EN</button></div>'; }
+function loginView() {
+  var b = S.boot;
+  if (!b) return '<div class="lhero">' + langSeg() + '<div class="co">TimePay</div><div class="tt">ลงเวลาและเงินเดือน</div></div><div class="whocard">' + spin() + '</div>';
+  if (b.needsAdmin) {
+    return '<div class="lhero">' + langSeg() + '<div class="co" data-nt>' + esc(b.company) + '</div><div class="tt">ตั้งค่าครั้งแรก</div><div class="st">สร้างบัญชีแอดมินคนแรก แล้วค่อยเพิ่มคนในทีมในหน้า การดำเนินการ &gt; ทีม</div></div>' +
+      '<div class="whocard" style="display:flex;flex-direction:column;gap:12px;padding:18px 16px"><div class="field"><label for="b-n">ชื่อของคุณ</label><input id="b-n" class="inp" placeholder="เช่น โรส"></div>' +
+      '<div class="field"><label for="b-p">PIN (ตัวเลข 4–6 หลัก)</label><input id="b-p" class="inp" inputmode="numeric" maxlength="6" type="password"></div>' +
+      '<button type="button" class="btn primary block" data-act="bootstrap">สร้างบัญชีแอดมิน</button></div><div class="main"><span class="xs muted" style="text-align:center">หน้านี้ขึ้นครั้งเดียว ตอนที่ระบบยังไม่มีแอดมิน</span></div>';
+  }
+  if (S.pinFor == null) {
+    return '<div class="lhero">' + langSeg() + '<div class="co" data-nt>' + esc(b.company) + '</div><div class="tt">ลงเวลาและเงินเดือน</div><div class="st">แตะชื่อของคุณเพื่อเข้าสู่ระบบ</div></div>' +
+      '<div class="whocard">' + (b.members.length ? '<div class="whogrid">' + b.members.map(function (p) { return '<button type="button" data-pinfor="' + esc(p.id) + '">' + av(p) + '<span data-nt>' + esc(p.name) + '</span></button>'; }).join('') + '</div>' : '<span class="small muted">ยังไม่มีรายชื่อในระบบ</span>') + '</div>' +
+      '<div class="main"><span class="xs muted" style="text-align:center">เข้าครั้งเดียวอยู่ในระบบได้ 90 วัน</span></div>';
+  }
+  var m = b.members.filter(function (x) { return x.id === S.pinFor; })[0] || { name: '' };
+  var dots = ''; for (var i = 0; i < (m.pinLen || 4); i++) dots += '<i class="' + (i < S.pin.length ? 'f' : '') + '"></i>';
+  var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '<'];
+  return '<div class="subtop"><button type="button" class="back" data-act="pinback" aria-label="กลับ">' + ic('back', 26) + '</button><span class="t">เข้าสู่ระบบ</span></div>' +
+    '<div class="pinwrap">' + av(m, 'xl') + '<div class="col" style="align-items:center;gap:2px"><span class="small muted">สวัสดี</span><b style="font-size:24px" data-nt>' + esc(m.name) + '</b></div>' +
+    '<span class="muted">ใส่ PIN</span><div class="pdots">' + dots + '</div>' +
+    (S.pinErr ? '<span class="err" style="font-size:14px">' + esc(S.pinErr) + '</span>' : '<span style="height:19px"></span>') +
+    '<div class="ppad">' + keys.map(function (k) { if (!k) return '<span></span>'; if (k === '<') return '<button type="button" class="del" data-pin="<" aria-label="ลบ">⌫</button>'; return '<button type="button" data-pin="' + k + '">' + k + '</button>'; }).join('') + '</div></div>';
+}
+function pinPress(k) {
+  if (S.busy) return;
+  S.pinErr = '';
+  if (k === '<') S.pin = S.pin.slice(0, -1); else if (S.pin.length < 6) S.pin += k;
+  var mem = (S.boot && S.boot.members || []).filter(function (x) { return x.id === S.pinFor; })[0] || {};
+  render();
+  if (S.pin.length === (mem.pinLen || 4)) {
+    S.busy = true;
+    call('login', S.pinFor, S.pin).then(function (r) {
+      S.busy = false; loggedIn(r);
+    }).catch(function (e) { S.busy = false; S.pin = ''; S.pinErr = e.message; render(); });
+  }
+}
+function loggedIn(r) { S.token = r.token; S.me = r.me; store('tp_token', r.token); sjson('tp_me', r.me); S.pin = ''; S.pinFor = null; go('home'); flush(); }
+
+/* ---------- หน้าแรก ---------- */
+function localOpen() {
+  var h = S.home || {};
+  var open = h.open ? { type: h.open.type, start: h.open.start } : null;
+  queue().forEach(function (o) {
+    if (o.kind === 'in') open = { type: o.type, start: o.time, pending: true };
+    else if (o.kind === 'switch' && open) open = { type: o.type, start: o.time, pending: true, since: open.since || open.start };
+    else if (o.kind === 'out') open = null;
+  });
+  return open;
+}
+function elapsedMin(start) {
+  if (!start) return 0;
+  var p = start.split(/[- :]/).map(Number);
+  return Math.max(0, Math.round((Date.now() - new Date(p[0], p[1] - 1, p[2], p[3], p[4])) / 60000));
+}
+function elapsed(start) { var m = elapsedMin(start); return Math.floor(m / 60) + ' ชม. ' + (m % 60) + ' น.'; }
+function adminCount() { var a = S.home && S.home.adminTodo; return a ? (a.unclosed.length + a.ideas + a.disputes) : 0; }
+function homeView() {
+  var h = S.home, me = S.me, d = new Date();
+  var greet = d.getHours() < 12 ? 'อรุณสวัสดิ์' : d.getHours() < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+  var x = '<div class="top"><div class="between"><div class="col" style="gap:0"><span class="date">' + longDate(today()) + '</span><span class="hi">' + greet + ' <b data-nt>' + esc(me.name) + '</b></span></div>' +
+    '<div class="icons"><button type="button" class="bell bellbtn" data-go="noti" aria-label="การแจ้งเตือน">' + ic('bell', 22) + (unread() ? '<i></i>' : '') + '</button>' + av(me, 'gold') + '</div></div></div>';
+  var open = localOpen(), q = queue().length;
+  var status;
+  if (!h) status = '<b>กำลังโหลด…</b>';
+  else if (open) status = '<b>กำลังทำงาน · ' + elapsed(open.start) + '</b><span class="small muted">เข้างาน ' + esc(open.start.slice(11)) + ' น. · ' + esc(open.type) + ' · กด "ลงเวลา" เพื่อเปลี่ยนงานหรือเลิกงาน</span>';
+  else if (h.leave && !(h.day && h.day.dayH) && !h.leave.hours) status = '<b>วันนี้แจ้ง' + esc(h.leave.kind) + 'แล้ว</b><span class="small muted">ถ้ามาทำงานได้ กด "ลงเวลา" ระบบจะยกเลิกการลาวันนี้ให้</span>';
+  else if (h.day && h.day.dayH > 0) status = '<b>วันนี้ทำไปแล้ว ' + hrs(h.day.dayH) + '</b><span class="small muted">' + esc(h.day.reason) + ' · ประมาณ เงินสด ' + money(h.day.cash) + ' · ทิพย์ ' + money(h.day.tip) + ' (รอแอดมินยืนยัน)</span>';
+  else status = '<b>พร้อมเริ่มงานหรือยัง?</b><span class="small muted">กดปุ่มด้านล่าง เพื่อเริ่มทำงานหรือเช็คสถานะต่าง ๆ ได้เลยค่ะ</span>';
+  var menu = [['clock', 'clock', 'ลงเวลา'], ['leave', 'cal', 'ลางาน'], ['eve', 'ot', 'ล่วงเวลา'], ['wallet', 'wallet', 'Wallet'], ['cal', 'cal', 'Calendar'], ['docs', 'doc', 'เอกสาร'],
+    ['yc', 'lvl', 'Level Up', h ? (h.ycPending || []).length : 0]];
+  if (me.admin) menu.push(['admin', 'gear', 'การดำเนินการ', adminCount()]);
+  menu.push(['port', 'port', 'Portfolio']);
+  x += '<div class="menucard"><div class="mh">' + status + '</div>' +
+    (q ? '<span class="qchip">' + ic('wifioff', 15) + 'รอส่ง ' + q + ' รายการ · จะส่งเองเมื่อมีสัญญาณ</span>' : '') + '<div class="menu4">' + menu.map(function (m) {
+      return '<button type="button" class="gi" data-go="' + m[0] + '"><span class="ic">' + ic(m[1], 28) + '</span>' + (m[3] ? '<span class="dot">' + m[3] + '</span>' : '') + '<span>' + m[2] + '</span></button>';
+    }).join('') + '</div></div>';
+  if (h) {
+    var notes = '';
+    (h.ycPending || []).forEach(function (y) {
+      notes += '<button type="button" class="notice" data-go="yc" style="border:0;text-align:left;cursor:pointer"><b>Level Up' + (y.repeat ? ' (เรื่องเดิมซ้ำ)' : '') + '</b>' + (y.topic ? ' · <span data-nt>' + esc(y.topic) + '</span>' : '') + ' · สิ่งที่ต้องทำ: เขียนทบทวนตัวเอง ' + y.pages + ' หน้า + คลิป ' + y.clip + ' นาที แล้วโพสต์ในกลุ่มปิด</button>';
+    });
+    (h.unacked || []).slice(0, 2).forEach(function (u) {
+      notes += '<div class="card pcard"><div class="between"><span class="small"><b>ยอด ' + thDate(u.date, true) + '</b> ยืนยันแล้ว</span>' + typeChip(u.type) + '</div>' +
+        '<span class="small">' + hrs(u.dayH) + ' · เงินสด <b style="color:var(--cash)">' + money(u.cash) + '</b> · ทิพย์ <b style="color:var(--tip)">' + money(u.tip) + '</b></span>' +
+        '<div class="row"><button type="button" class="btn sm grow" data-dispute="' + u.date + '">ขอทบทวน</button><button type="button" class="btn sm primary grow" data-ack="' + u.date + '">รับทราบ</button></div></div>';
+    });
+    if (notes) x += '<div class="main" style="padding-bottom:0">' + notes + '</div>';
+  }
+  x += '<div class="quick"><button type="button" class="qc" data-go="learn"><span class="qi" style="background:#E3F6EE;color:#059669">' + ic('cap', 26) + '</span>Learn</button>' +
+    '<button type="button" class="qc" data-act="linegroup"><span class="qi" style="background:#E6F9EE;color:var(--line-green)">' + ic('chat', 26) + '</span>กลุ่ม LINE</button></div>';
+  var ideas = (h && h.ideasPassed) || [];
+  var BG = ['linear-gradient(120deg,#FFF3E8,#FFE1CF)', 'linear-gradient(120deg,#FFF6E0,#FFE3B8)', 'linear-gradient(120deg,#FFEDEF,#FFD6DC)', 'linear-gradient(120deg,#FFF1E6,#FFD9C4)'];
+  x += '<div class="sheetsec"><div class="sechd"><span class="si">' + ic('megaphone', 20) + '</span><span class="h2">ข่าวสาร</span><button type="button" class="more" data-go="ideas">ดูทั้งหมด ' + ic('right', 16) + '</button></div>';
+  if (ideas.length) {
+    x += '<div class="news" id="news">' + ideas.map(function (it, i) {
+      return '<button type="button" class="banner" data-ideaview="' + esc(it.id) + '" style="background:' + BG[i % BG.length] + '"><span class="xs" style="font-weight:600;color:#9A3412;position:relative;z-index:1">💡 ไอเดียที่ผ่าน · โดย <span data-nt>' + esc(it.name) + '</span></span>' +
+        '<span class="bt" data-nt>' + esc(it.title) + '</span><span class="bb">อ่านรายละเอียด</span><span class="bi">' + ic('idea', 38) + '</span></button>';
+    }).join('') + '</div><div class="dots" id="ndots">' + ideas.map(function (it, i) { return '<i class="' + (i === 0 ? 'on' : '') + '"></i>'; }).join('') + '</div>';
+  } else x += '<div class="fold"><span class="small muted">ยังไม่มีไอเดียที่ผ่าน · เสนอไอเดียได้ที่ Wallet</span></div>';
+  return x + '</div>';
+}
+
+/* ---------- ลงเวลา ---------- */
+function offNote() { return S.online ? '' : '<div class="notice" style="background:#F1F5F9;color:#334155">' + ic('wifioff', 16) + ' ไม่มีสัญญาณ · กดได้ตามปกติ แอปจะเก็บเวลาที่กดไว้ในเครื่อง แล้วส่งเองเมื่อมีสัญญาณ</div>'; }
+function openClock() {
+  var open = localOpen(), h = S.home || {};
+  if (open) {
+    modal(mhead('ลงเวลา') +
+      '<div class="between"><div class="col" style="gap:2px"><span class="muted small">กำลังทำงาน · ตั้งแต่ ' + esc(open.start.slice(11)) + ' น.</span><span class="big">' + elapsed(open.start) + '</span></div>' + typeChip(open.type) + '</div>' +
+      (h.day && h.day.dayH ? '<span class="xs muted">วันนี้คิดแล้ว ' + hrs(h.day.dayH) + (h.day.eveH ? ' · ช่วงค่ำ ' + hrs(h.day.eveH) : '') + '</span>' : '') +
+      '<button type="button" class="btn soft block" data-act="switch">' + ic('swap', 18) + 'เปลี่ยนเป็น' + (open.type === 'หน้างาน' ? 'ออฟฟิศ' : 'หน้างาน') + '</button>' +
+      offNote() + '<button type="button" class="clockbtn" data-act="out">' + ic('clock') + 'เลิกงาน</button>');
+  } else {
+    var lv = h.leave && !h.leave.hours;
+    modal(mhead('ลงเวลา · เข้างาน') +
+      '<span class="small muted">กดเข้างาน = พร้อมทำงานแล้ว เลือกว่าวันนี้ทำแบบไหน</span>' + (lv ? '<div class="notice">วันนี้แจ้ง' + esc(h.leave.kind) + 'ไว้ · ถ้ากดเข้างาน ระบบจะยกเลิกการลาวันนี้ให้</div>' : '') + offNote() +
+      '<div class="typepick"><button type="button" data-in="หน้างาน">' + ic('site', 28) + 'หน้างาน<span>ออกไปทำงานที่แปลง/ลูกค้า</span></button>' +
+      '<button type="button" data-in="ออฟฟิศ">' + ic('office', 28) + 'ออฟฟิศ<span>ออนไลน์ หลังบ้าน เรียน</span></button></div>');
+  }
+}
+function openOut() {
+  var open = localOpen();
+  if (!open) return;
+  modal(mhead('เลิกงาน') +
+    '<div class="card"><div class="kv"><span>เข้างาน</span><b>' + esc(open.start.slice(11)) + ' น. · ' + esc(open.type) + '</b></div><div class="kv"><span>เลิกงาน</span><b>ตอนนี้ (' + nowStamp().slice(11) + ' น.)</b></div><div class="kv"><span>ช่วงนี้ทำไปแล้ว</span><b>' + elapsed(open.start) + '</b></div></div>' +
+    offNote() + '<button type="button" class="clockbtn" data-act="outok">' + ic('clock') + 'ยืนยันเลิกงาน</button>');
+}
+function doClock(kind, type) {
+  if (S.busy) return;
+  var fn = kind === 'in' ? 'clockIn' : kind === 'switch' ? 'switchWork' : 'clockOut';
+  function offline() {
+    enqueue({ kind: kind, type: type, plan: '' });
+    closeModal();
+    toast((kind === 'in' ? 'เข้างาน' : kind === 'out' ? 'เลิกงาน' : 'เปลี่ยนงาน') + ' ' + nowStamp().slice(11) + ' · บันทึกในเครื่อง รอส่งเมื่อมีสัญญาณ');
+    render();
+  }
+  if (!navigator.onLine) { offline(); return; }
+  S.busy = true;
+  api(fn, kind === 'out' ? '' : type, '', '').then(function () {
+    S.busy = false; closeModal();
+    toast(kind === 'in' ? '✓ เข้างาน ' + type + ' ' + nowStamp().slice(11) : kind === 'out' ? '✓ เลิกงานแล้ว' : '✓ เปลี่ยนเป็น ' + type);
+    loadHome();
+  }).catch(function (e) { S.busy = false; if (e.net) offline(); else fail(e); });
+}
+
+/* ---------- ลางาน ---------- */
+function leaveView() {
+  var L = S.lv, minD = addDays(today(), -7);
+  var h = subtop('ลางาน') + '<div class="form">';
+  h += '<div class="field"><span class="lbl">ประเภท<span class="req">*</span></span><div class="sel"><select id="lvtype" required><option value="" disabled' + (L.type ? '' : ' selected') + '>กรุณาเลือก</option>' +
+    LEAVE_TYPES.map(function (t) { return '<option value="' + t + '"' + (L.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' + ic('chev', 22) + '</div></div>';
+  if (L.type === 'ลาอื่น ๆ') h += '<div class="field"><span class="lbl">เหตุผลการลา<span class="req">*</span></span><input id="lvother" class="inp" placeholder="เช่น ไปงานศพญาติ" value="' + esc(L.other) + '"></div>';
+  h += '<div class="field"><span class="lbl">ช่วงเวลา<span class="req">*</span></span><div class="seg3" style="align-self:flex-start"><button type="button" data-span="day" class="' + (L.span === 'day' ? 'on' : '') + '">ทั้งวัน</button><button type="button" data-span="hour" class="' + (L.span === 'hour' ? 'on' : '') + '">ชั่วโมง</button></div></div>';
+  if (L.span === 'day') {
+    var nd = Math.round((pd(L.dateTo || L.date) - pd(L.date)) / 86400000) + 1;
+    h += '<div class="row"><div class="field grow"><span class="lbl">ตั้งแต่วันที่<span class="req">*</span></span><div class="datef"><input type="date" id="lvdate" value="' + L.date + '" min="' + minD + '"></div></div><div class="field grow"><span class="lbl">ถึงวันที่<span class="req">*</span></span><div class="datef"><input type="date" id="lvdateto" value="' + (L.dateTo || L.date) + '" min="' + minD + '"></div></div></div>' +
+      '<span class="xs muted" style="margin-top:-8px">' + (nd > 1 ? 'รวม ' + nd + ' วัน' : 'ลา 1 วัน') + ' · ลาวันเดียวให้เลือกวันเดียวกันทั้ง 2 ช่อง</span>';
+  } else {
+    h += '<div class="field"><span class="lbl">วันที่ต้องการลา<span class="req">*</span></span><div class="datef"><input type="date" id="lvdate" value="' + L.date + '" min="' + minD + '"></div></div>' +
+      '<div class="row"><div class="field grow"><span class="lbl">ตั้งแต่<span class="req">*</span></span><div class="datef"><input type="time" id="lvfrom" value="' + L.from + '"></div></div><div class="field grow"><span class="lbl">ถึง<span class="req">*</span></span><div class="datef"><input type="time" id="lvto" value="' + L.to + '"></div></div></div>' +
+      '<span class="xs muted" style="margin-top:-8px">ลารายชั่วโมงเป็นการบันทึก · เงินยังคิดตามชั่วโมงที่ทำงานจริงเหมือนเดิม</span>';
+  }
+  h += '<div class="field"><span class="lbl">ข้อมูลเพิ่มเติม<span class="req">*</span></span><textarea id="lvnote" class="inp" placeholder="ระบุรายละเอียดเพิ่มเติม">' + esc(L.note) + '</textarea></div>';
+  h += '<div class="notice" style="background:var(--okSoft);color:var(--ok)">ไม่ต้องรออนุมัติ · ส่งแล้วมีผลทันที และขึ้นในปฏิทินของทีม · วันที่ลาทั้งวันไม่ได้เงินสดและเงินเดือนทิพย์</div>';
+  if (S.lvErr) h += '<span class="err">' + esc(S.lvErr) + '</span>';
+  h += '</div><div class="stickyfoot"><button type="button" class="btn primary block" data-act="lvsend" style="min-height:52px;font-size:17px">ส่งเอกสาร</button></div>';
+  return h;
+}
+function readLeave() {
+  var L = S.lv, g = function (id) { var e = document.getElementById(id); return e ? e.value : null; };
+  if (g('lvtype') != null) L.type = g('lvtype') || '';
+  if (g('lvdate') != null) L.date = g('lvdate');
+  if (g('lvdateto') != null) L.dateTo = g('lvdateto');
+  if (g('lvfrom') != null) L.from = g('lvfrom');
+  if (g('lvto') != null) L.to = g('lvto');
+  if (g('lvnote') != null) L.note = g('lvnote');
+  if (g('lvother') != null) L.other = g('lvother');
+}
+function sendLeave() {
+  readLeave();
+  var L = S.lv;
+  S.lvErr = '';
+  if (!L.type) S.lvErr = 'กรุณาเลือกประเภทการลา';
+  else if (L.type === 'ลาอื่น ๆ' && !String(L.other).trim()) S.lvErr = 'กรุณาใส่เหตุผลการลา';
+  else if (!L.date) S.lvErr = 'กรุณาเลือกวันที่';
+  else if (L.span === 'day' && L.dateTo && L.dateTo < L.date) S.lvErr = 'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม';
+  else if (L.span === 'hour' && !(L.from < L.to)) S.lvErr = 'เวลาสิ้นสุดต้องหลังเวลาเริ่ม';
+  else if (!String(L.note).trim()) S.lvErr = 'กรุณาใส่ข้อมูลเพิ่มเติม';
+  if (S.lvErr) { render(); return; }
+  var note = (L.type === 'ลาอื่น ๆ' ? L.other.trim() + ' · ' : '') + L.note.trim();
+  var to = L.span === 'day' ? (L.dateTo || L.date) : '';
+  var hours = L.span === 'hour' ? L.from + '–' + L.to : '';
+  if (!navigator.onLine) { enqueue({ kind: 'leave', leave: L.type, note: note, date: L.date, toDate: to, hours: hours }); toast('บันทึกในเครื่องแล้ว จะส่งเมื่อมีสัญญาณ'); go('home'); return; }
+  if (S.busy) return; S.busy = true;
+  api('requestLeave', L.type, note, L.date, to, hours).then(function (r) {
+    S.busy = false; S.month = null; toast('ส่งใบลาแล้ว' + (r.days > 1 ? ' · ' + r.days + ' วัน' : '')); go('home');
+  }).catch(function (e) { S.busy = false; S.lvErr = e.message; render(); });
+}
+
+/* ---------- ล่วงเวลา (ช่วงค่ำ) ---------- */
+function eveView() {
+  var h = subtop('ล่วงเวลา') + '<div class="main">', w = S.home && S.home.week, p = S.prof;
+  h += '<div class="notice">หน้านี้ใช้ดู<b>ช่วงค่ำหลัง 17:00 น.</b> (เรียน ประชุมสั้น สรุปงาน) · ตอนนี้บันทึกชั่วโมงอย่างเดียว ยังไม่คิดเงิน · ไม่ใช่ระบบ OT</div>';
+  if (!w) return h + spin() + '</div>';
+  var tgt = w.eveTarget || 0;
+  h += '<span class="sect">สัปดาห์นี้ (' + weekLabel(w.week) + ')</span><div class="stat3"><div><b style="color:var(--or)">' + w.eveDays + '/' + tgt + '</b><span>วัน (เป้า)</span></div><div><b>' + hrs(w.eveH) + '</b><span>ชั่วโมง</span></div><div><b style="color:' + (w.diligent ? 'var(--ok)' : 'var(--muted)') + '">' + (w.diligent ? '⭐' : '−') + '</b><span>เบี้ยขยัน</span></div></div>' +
+    '<div class="bar"><i style="width:' + (tgt ? Math.min(100, Math.round(w.eveDays / tgt * 100)) : 0) + '%"></i></div><span class="xs muted">เข้าครบ ' + tgt + ' วันในสัปดาห์ มีสิทธิ์ได้พิจารณาเบี้ยขยัน</span>';
+  var days = (w.days || []).filter(function (d) { return d.eveH > 0; });
+  h += days.length ? '<div class="card hist">' + days.map(function (d) { return '<div class="item"><span class="col grow" style="gap:0"><b class="small">' + thDate(d.date, true) + '</b></span><b>' + hrs(d.eveH) + '</b></div>'; }).join('') + '</div>' : '<span class="small muted">สัปดาห์นี้ยังไม่มีช่วงค่ำ</span>';
+  if (p) h += '<span class="sect">สัปดาห์ก่อน ๆ</span><div class="card hist">' + p.weeks.slice(1).map(function (x) {
+    var ok = tgt && x.eveDays >= tgt;
+    return '<div class="item"><span class="grow small">' + weekLabel(x.week) + '</span><span class="small muted">' + hrs(x.eveH) + '</span><b style="margin-left:10px;color:' + (ok ? 'var(--ok)' : 'var(--ink)') + '">' + x.eveDays + '/' + tgt + (ok ? ' ⭐' : '') + '</b></div>';
+  }).join('') + '</div>';
+  return h + '</div>';
+}
+
+/* ---------- Wallet ---------- */
+function walletView() {
+  var h = subtop('Wallet') + '<div class="main">', hm = S.home;
+  if (!hm) return h + spin() + '</div>';
+  var w = hm.week, tb = hm.tipBalance;
+  h += '<div class="wcard cash"><span class="lb">ยอดเงินค้างจ่ายจริง</span><span class="amt">' + money(w.paid ? 0 : w.net) + '<small>บาท</small></span><span class="sub">สัปดาห์ ' + weekLabel(w.week) + (w.adv ? ' · หักเบิก ' + money(w.adv) : '') + (w.pending ? ' · รอปิดยอด ' + w.pending + ' วัน' : '') + '</span><span class="sub">' + (w.paid ? 'จ่ายแล้ว ' + money(w.paid.net) + ' บาท' : 'จ่ายเงินสดตามวันจ่ายเงินที่แอดมินกำหนด หลังปิดยอดครบ') + '</span></div>';
+  h += '<div class="wcard tip"><span class="lb">เงินสะสม (เงินเดือนทิพย์)</span><span class="amt">' + money(tb.confirmed) + '<small>บาท</small></span><span class="sub">' + (tb.pending ? '+' + money(tb.pending) + ' รอยืนยัน · ' : '') + 'ยกมาจากระบบเดิม ' + money(tb.opening) + '</span></div>';
+  h += '<div class="wcard tok"><span class="lb">ยอด Token</span><span class="amt">🪙 ' + tk(hm.tokens) + '</span><span class="sub">แลกเป็นโบนัสได้เมื่อบริษัทถึงเป้า</span><div class="acts"><button type="button" data-act="transfer">โอนให้เพื่อน</button><button type="button" data-act="idea">เสนอไอเดีย (' + tk(S.tokens ? S.tokens.ideaFee : 0.5) + ')</button></div></div>';
+  h += '<div class="tabs" style="margin:0 -16px">' + [['cash', 'เงินสด'], ['tip', 'เงินทิพย์'], ['tok', 'Token']].map(function (t) { return '<button type="button" data-wtab="' + t[0] + '" class="' + (S.wtab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  if (S.wtab === 'tok') h += tokHistory(S.tokens && S.tokens.history);
+  else if (!S.prof) h += spin();
+  else h += '<div class="card hist">' + S.prof.weeks.map(function (x) {
+    var cash = S.wtab === 'cash';
+    return '<button type="button" class="item btnrow" data-slip="' + x.week + '"><span class="col grow" style="gap:0"><b class="small">' + weekLabel(x.week) + '</b><span class="xs muted">' + hrs(x.hours) + (x.pending ? ' · รอปิดยอด ' + x.pending + ' วัน' : '') + '</span></span>' +
+      '<span class="col" style="align-items:flex-end;gap:0"><b style="color:' + (cash ? 'var(--cash)' : 'var(--tip)') + '">' + money(cash ? x.net : x.tip) + '</b>' + (cash && x.paid ? '<span class="chip ok">จ่ายแล้ว</span>' : '') + '</span></button>';
+  }).join('') + '</div>';
+  return h + '</div>';
+}
+function tokHistory(list) {
+  if (!list) return spin();
+  if (!list.length) return '<div class="card pcard small muted">ยังไม่มีรายการ</div>';
+  return '<div class="card hist">' + list.map(function (t) {
+    return '<div class="item"><span class="col grow" style="gap:0"><b class="small">' + esc(t.kind) + '</b><span class="xs muted ell"><span data-nt>' + esc(t.note || '') + '</span> · ' + stampTh(t.at) + '</span></span>' +
+      '<b style="color:' + (t.delta >= 0 ? 'var(--ok)' : 'var(--bad)') + '">' + (t.delta > 0 ? '+' : '') + tk(t.delta) + '</b></div>';
+  }).join('') + '</div>';
+}
+
+/* ---------- Calendar ---------- */
+var ST_NAME = { site: 'หน้างาน', office: 'ออฟฟิศ', leave: 'ลา/ป่วย', none: 'ยังไม่ลงเวลา' };
+var ST_COL = { site: '#1D4ED8', office: '#60A5FA', leave: '#94A3B8', none: '#FCA5A5' };
+var EV_CLS = { 'วันพระ': 'i-pra', 'วันหยุดราชการ': 'i-hol', 'วันจ่ายเงิน': 'i-pay' };
+function calView() {
+  var M = S.month, ym = S.calYm;
+  var h = subtop('Calendar') + '<div class="main">';
+  if (!M) return h + spin() + '</div>';
+  var ppl = M.people, who = S.calWho;
+  if (M.upcoming.length) h += '<div class="upc"><div class="row" style="gap:6px;color:#9A3412;font-weight:700">' + ic('bell', 18) + 'ลาที่กำลังจะมาถึง</div>' + M.upcoming.map(function (l) {
+    var p = ppl.filter(function (x) { return x.id === l.pid; })[0] || { name: l.name };
+    return '<button type="button" class="ur" data-jump="' + l.from + '">' + av(p) + '<span class="col grow" style="gap:0"><b class="small"><span data-nt>' + esc(l.name) + '</span> · ' + esc(l.kind) + '</b><span class="xs muted">' + rangeTh(l.from, l.to) + (l.hours ? ' · ' + esc(l.hours) : '') + '</span></span>' + ic('right', 18) + '</button>';
+  }).join('') + '</div>';
+  h += '<div class="fchips"><button type="button" data-who="" class="' + (!who ? 'on' : '') + '">ทุกคน</button>' + ppl.map(function (p) { return '<button type="button" data-who="' + esc(p.id) + '" class="' + (who === p.id ? 'on' : '') + '"><span data-nt>' + esc(p.name) + '</span></button>'; }).join('') + '</div>';
+  var first = pd(ym + '-01'), offset = (first.getDay() + 6) % 7;
+  h += '<div class="card" style="padding:12px 10px"><div class="between" style="margin-bottom:6px"><button type="button" class="iconbtn" data-cm="-1" aria-label="เดือนก่อน">' + ic('back', 22) + '</button><b style="font-size:17px">' + MONF[first.getMonth()] + ' ' + (first.getFullYear() + 543) + '</b><button type="button" class="iconbtn" data-cm="1" aria-label="เดือนถัดไป">' + ic('right', 22) + '</button></div>';
+  h += '<div class="mgrid">' + ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].map(function (w, i) { return '<div class="wd' + (i === 6 ? ' sun' : '') + '">' + w + '</div>'; }).join('');
+  for (var i = 0; i < offset; i++) h += '<span class="dc mute"></span>';
+  M.days.forEach(function (d) {
+    var t = pd(d.date), dots = '';
+    d.events.forEach(function (e) { dots += '<i class="' + (EV_CLS[e.kind] || 'i-pay') + '"></i>'; });
+    var lvN = Object.keys(d.people).filter(function (k) { return d.people[k].s === 'leave' || d.people[k].kind; }).length;
+    if (lvN && !who) dots += '<i class="i-leave"></i>';
+    var pb = '';
+    if (who && d.people[who]) pb = '<span class="pb" style="background:' + ST_COL[d.people[who].s] + '"></span>';
+    h += '<button type="button" class="dc' + (t.getDay() === 0 ? ' sun' : '') + (d.date === M.today ? ' today' : '') + (d.date === S.calSel ? ' sel' : '') + '" data-day="' + d.date + '">' + (lvN > 1 && !who ? '<span class="lc">' + lvN + '</span>' : '') + t.getDate() + '<span class="dts">' + dots + '</span>' + pb + '</button>';
+  });
+  h += '</div></div>';
+  h += '<div class="legend"><span><i class="i-pra"></i>วันพระ</span><span><i class="i-hol"></i>วันหยุดราชการ</span><span><i class="i-leave"></i>มีคนลา</span><span><i class="i-pay"></i>วันจ่ายเงิน</span>' + (who ? '<span><i style="background:#1D4ED8"></i>หน้างาน</span><span><i style="background:#60A5FA"></i>ออฟฟิศ</span>' : '') + '</div>';
+  if (who) {
+    var c = { site: 0, office: 0, leave: 0 };
+    M.days.forEach(function (d) { var s = d.people[who]; if (s && c[s.s] != null) c[s.s]++; });
+    var pn = (ppl.filter(function (x) { return x.id === who; })[0] || {}).name;
+    h += '<span class="sect"><span data-nt>' + esc(pn) + '</span> · ' + MONF[first.getMonth()] + '</span><div class="count4" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b style="color:#1D4ED8">' + c.site + '</b><span>หน้างาน</span></div><div><b style="color:#0284C7">' + c.office + '</b><span>ออฟฟิศ</span></div><div><b style="color:var(--grey)">' + c.leave + '</b><span>ลา/ป่วย</span></div></div>';
+  }
+  var sd = M.days.filter(function (d) { return d.date === S.calSel; })[0];
+  if (sd) h += dayDetail(sd, M, who);
+  return h + '<span class="xs muted" style="text-align:center">วันพระ / วันหยุดราชการ / วันจ่ายเงิน แอดมินกำหนดในหน้า การดำเนินการ</span></div>';
+}
+function dayDetail(d, M, who) {
+  var k = d.date, h = '<div class="card pcard" style="gap:10px"><b style="font-size:16px">' + thDate(k, true) + (k === M.today ? ' · วันนี้' : '') + '</b>';
+  if (d.events.length) h += '<div class="col" style="gap:0">' + d.events.map(function (e) { return '<span class="evt"><i class="' + (EV_CLS[e.kind] || 'i-pay') + '"></i>' + esc(e.kind) + (e.name && e.name !== e.kind ? ' · <span data-nt>' + esc(e.name) + '</span>' : '') + '</span>'; }).join('') + '</div>';
+  var rows = M.people.filter(function (p) { return !who || p.id === who; }).map(function (p) { return { p: p, st: d.people[p.id] }; });
+  if (k > M.today) {
+    var lv = rows.filter(function (r) { return r.st && r.st.s === 'leave'; });
+    h += lv.length ? lv.map(function (r) { return '<div class="row">' + av(r.p) + '<span class="col grow" style="gap:0"><b class="small" data-nt>' + esc(r.p.name) + '</b><span class="xs muted"><span data-nt>' + esc(r.st.note || '') + '</span>' + (r.st.hours ? ' · ' + esc(r.st.hours) : '') + '</span></span><span class="chip leave">' + esc(r.st.kind) + '</span></div>'; }).join('')
+      : '<span class="small muted">ยังไม่มีใครแจ้งลาวันนี้</span>';
+  } else {
+    var any = false;
+    h += rows.map(function (r) {
+      var st = r.st, chip;
+      if (!st) return '';
+      any = true;
+      if (st.s === 'leave') chip = '<span class="chip leave">' + esc(st.kind) + (st.hours ? ' ' + esc(st.hours) : '') + '</span>';
+      else if (st.s === 'site' || st.s === 'office') chip = '<span class="chip ' + st.s + '">' + ST_NAME[st.s] + ' · ' + hrs(st.h) + '</span>' + (st.kind ? '<span class="chip leave">' + esc(st.kind) + ' ' + esc(st.hours || '') + '</span>' : '');
+      else chip = '<span class="chip none">ยังไม่ลงเวลา</span>';
+      return '<div class="row" style="flex-wrap:wrap">' + av(r.p) + '<b class="small grow" data-nt>' + esc(r.p.name) + '</b>' + chip + '</div>';
+    }).join('');
+    if (!any) h += '<span class="small muted">ไม่มีการลงเวลาวันนี้</span>';
+  }
+  if (k >= M.today && k <= addDays(M.today, 365)) h += '<button type="button" class="btn soft block" data-leaveon="' + k + '">' + ic('cal', 18) + (k === M.today ? 'ลาวันนี้' : 'ลาวันที่ ' + thDate(k)) + '</button>';
+  return h + '</div>';
+}
+
+/* ---------- เอกสาร (สลิป) ---------- */
+function docsView() {
+  var h = subtop('เอกสาร') + '<div class="main"><span class="sect">สลิปรายสัปดาห์</span>';
+  if (!S.prof) return h + spin() + '</div>';
+  return h + '<div class="card hist">' + S.prof.weeks.map(function (s) {
+    return '<button type="button" class="item btnrow" data-slip="' + s.week + '"><span style="width:38px;height:38px;border-radius:10px;background:var(--orSoft);color:var(--or);display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ic('doc', 20) + '</span>' +
+      '<span class="col grow" style="gap:0"><b class="small">' + weekLabel(s.week) + '</b><span class="xs muted">' + (s.paid ? 'จ่ายแล้ว' : s.week === weekStart(today()) ? 'สัปดาห์นี้ · ยังไม่จ่าย' : s.pending ? 'รอปิดยอด ' + s.pending + ' วัน' : 'ยังไม่จ่าย') + '</span></span><span class="col" style="align-items:flex-end;gap:0"><b style="color:var(--cash)">' + money(s.net) + '</b><span class="xs" style="color:var(--tip)">ทิพย์ ' + money(s.tip) + '</span></span></button>';
+  }).join('') + '</div></div>';
+}
+function openSlip(wk, pid) {
+  modal(mhead('สลิปรายสัปดาห์') + spin());
+  api('getPayslip', pid || '', wk).then(function (w) {
+    modal(mhead('สลิป ' + weekLabel(w.week)) + '<div class="row">' + av(w) + '<b data-nt>' + esc(w.name) + '</b></div>' +
+      '<div class="stat2"><div><span>เงินสดจ่ายจริง</span><b style="color:var(--cash)">' + money(w.net) + '</b><span>' + money(w.cash) + (w.adv ? ' − เบิก ' + money(w.adv) : '') + '</span></div>' +
+      '<div><span>เงินเดือนทิพย์สัปดาห์นี้</span><b style="color:var(--tip)">' + money(w.tip) + '</b><span>สะสม ' + money(w.tipBalance.confirmed) + '</span></div></div>' +
+      '<div class="card hist">' + (w.details.length ? w.details.map(function (d) {
+        return '<div class="item"><span class="col grow" style="gap:2px"><b class="small">' + thDate(d.date, true) + ' ' + typeChip(d.type) + (d.confirmed ? '' : ' <span class="chip warn">รอยืนยัน</span>') + '</b><span class="xs muted">' + esc(d.reason) + (d.eveH ? ' · ค่ำ ' + hrs(d.eveH) : '') + '</span></span>' +
+          '<span class="col" style="align-items:flex-end;gap:0"><b style="color:var(--cash)">' + money(d.cash) + '</b><span class="xs" style="color:var(--tip)">' + money(d.tip) + '</span></span></div>';
+      }).join('') : '<div class="item small muted">ยังไม่มีวันทำงาน</div>') + '</div>' +
+      (w.advances.length ? '<div class="card">' + w.advances.map(function (a) { return '<div class="kv"><span>เบิก ' + thDate(a.date, true) + (a.note ? ' · <span data-nt>' + esc(a.note) + '</span>' : '') + '</span><span>' + money(a.amount) + '</span></div>'; }).join('') + '</div>' : '') +
+      (w.paid ? '<div class="notice" style="background:var(--okSoft);color:var(--ok)">จ่ายแล้ว ' + stampTh(w.paid.at) + ' · ' + money(w.paid.net) + ' บาท</div>' : '<div class="notice">จ่ายเงินสดหลังแอดมินปิดยอดครบทุกวัน</div>') +
+      '<div class="between"><button type="button" class="btn sm" data-slip="' + addDays(w.week, -7) + '" data-pid="' + esc(pid || '') + '">' + ic('back', 18) + 'สัปดาห์ก่อน</button>' +
+      (w.week < weekStart(today()) ? '<button type="button" class="btn sm" data-slip="' + addDays(w.week, 7) + '" data-pid="' + esc(pid || '') + '">สัปดาห์ถัดไป' + ic('right', 18) + '</button>' : '') + '</div>');
+  }).catch(function (e) { closeModal(); fail(e); });
+}
+
+/* ---------- Level Up ---------- */
+function ringSvg(v, max) {
+  var r = 56, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, v / (max || 1)));
+  return '<svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="' + r + '" fill="none" stroke="#FFE3D6" stroke-width="12"/>' +
+    '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="#F05B2F" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '"/></svg>';
+}
+function ycView() {
+  var L = S.lvl, h = subtop('Level Up') + '<div class="main">';
+  if (!L) return h + spin() + '</div>';
+  var mx = Math.max.apply(null, L.months.map(function (m) { return m.count; }).concat([1]));
+  var left = Math.max(0, L.goal - L.streak);
+  h += '<div class="dash"><div class="ringwrap"><div class="ring">' + ringSvg(L.streak, L.goal) + '<div class="c"><b>' + L.streak + '</b><span>วันต่อเนื่อง</span></div></div>' +
+    '<div class="col" style="gap:6px">' + (L.month ? '<span class="chip or" style="align-self:flex-start">เดือนนี้มี ' + L.month + ' บันทึก</span>' : '<span class="lvbadge">' + ic('check', 16) + 'เดือนนี้ยังไม่มีบันทึก</span>') +
+    '<b style="font-size:16px">' + (left ? 'อีก ' + left + ' วัน ถึงเป้า ' + L.goal + ' วัน' : 'ถึงเป้า ' + L.goal + ' วันแล้ว 🎉') + '</b><span class="xs muted">นับวันต่อเนื่องที่ไม่มีบันทึก Level Up</span></div></div>' +
+    '<div class="stat3"><div><b>' + L.month + '</b><span>เดือนนี้</span></div><div><b style="color:var(--ok)">' + L.done + '</b><span>ทำครบแล้ว</span></div><div><b style="color:var(--or)">' + L.pending + '</b><span>รอทำ</span></div></div>' +
+    '<div class="col" style="gap:4px"><span class="small" style="font-weight:600">6 เดือนย้อนหลัง</span><div class="bars">' + L.months.map(function (m, i) {
+      return '<div class="b' + (i === L.months.length - 1 ? ' now' : '') + (m.count === 0 ? ' zero' : '') + '"><em>' + m.count + '</em><i style="height:' + (m.count ? Math.round(m.count / mx * 78) : 4) + 'px"></i><span>' + MON[pd(m.month + '-01').getMonth()] + '</span></div>';
+    }).join('') + '</div><span class="xs muted">แท่งเตี้ยลง = พัฒนาขึ้น</span></div></div>';
+  h += '<span class="sect">รายการแต่ละครั้ง</span>';
+  if (!L.recs.length) h += '<div class="card pcard small muted">ยังไม่มีบันทึก Level Up</div>';
+  h += L.recs.map(function (r) {
+    var ok = r.status === 'โพสต์แล้ว';
+    return '<div class="rec"><div class="between"><span class="col" style="gap:0"><b data-nt>' + esc(r.topic || 'Level Up') + '</b><span class="xs muted">' + stampTh(r.at.slice(0, 10)) + ' · บันทึกโดย <span data-nt>' + esc(r.by) + '</span>' + (r.repeat ? ' · เรื่องเดิมซ้ำ' : '') + '</span></span><span class="chip ' + (ok ? 'ok' : 'or') + '">' + (ok ? 'ทำครบแล้ว' : 'รอทำ') + '</span></div>' +
+      '<div class="col" style="gap:6px"><span class="xs muted" style="font-weight:600">สิ่งที่ต้องทำ</span>' + ['เขียนทบทวนตัวเอง ' + r.pages + ' หน้า', 'อัดคลิป ' + r.clip + ' นาที', 'โพสต์ในกลุ่มปิด'].map(function (t) { return '<span class="chk"><span class="bx' + (ok ? '' : ' no') + '">' + ic('check', 15) + '</span>' + t + '</span>'; }).join('') + '</div>' +
+      (L.self ? '<div class="field"><label for="rp-' + esc(r.id) + '">จะปรับอย่างไร</label><textarea id="rp-' + esc(r.id) + '" class="inp" style="min-height:70px">' + esc(r.reply) + '</textarea><button type="button" class="btn sm soft" data-reply="' + esc(r.id) + '" style="align-self:flex-end">บันทึก</button></div>' : (r.reply ? '<span class="small"><b>จะปรับอย่างไร:</b> <span data-nt>' + esc(r.reply) + '</span></span>' : '')) + '</div>';
+  }).join('');
+  h += '<div class="notice"><b>กติกา:</b> ถ้าได้บันทึก Level Up ให้เขียนทบทวนตัวเอง + อัดคลิป แล้วโพสต์ในกลุ่มปิด (เรื่องเดิมซ้ำเขียนมากขึ้น) · เริ่มนับเดือนใหม่ทุกวันที่ 1</div>';
+  return h + '</div>';
+}
+
+/* ---------- การดำเนินการ (แอดมิน) ---------- */
+function adminView() {
+  var a = (S.home && S.home.adminTodo) || { unclosed: [], ideas: 0, yellow: 0, disputes: 0, forgot: 0 };
+  var it = [['ปิดยอดรายวัน', 'clock', a.unclosed.length ? 'วันที่ยังไม่ปิดยอด ' + a.unclosed.length + ' วัน' : 'ปิดยอดครบแล้ว', a.unclosed.length + a.disputes, 'a_day'],
+    ['จ่ายเงิน', 'wallet', 'จ่ายรายสัปดาห์ · กำหนดวันจ่ายเงิน · เบิกล่วงหน้า', 0, 'a_pay'], ['ไอเดีย / Token', 'idea', a.ideas ? 'รอพิจารณา ' + a.ideas + ' ไอเดีย' : 'อนุมัติไอเดีย · อันดับ Token', a.ideas, 'a_idea'],
+    ['Level Up', 'lvl', a.yellow ? 'รอโพสต์ทบทวน ' + a.yellow + ' รายการ' : 'บันทึก Level Up · โพสต์แล้ว', 0, 'a_lvl'], ['ทีม', 'team', 'เพิ่ม/แก้ไขคนในทีม · เบอร์โทร', 0, 'a_team'], ['ตั้งค่า', 'gear', 'LINE · วันพระ/วันหยุด · เป้า Level Up · เงินและเวลา', 0, 'a_set']];
+  return subtop('การดำเนินการ') + '<div class="main">' + (a.disputes ? '<div class="notice">มีคนขอทบทวนยอด ' + a.disputes + ' รายการ · ดูในหน้าปิดยอดรายวัน</div>' : '') + '<div class="card mlist">' + it.map(function (x) {
+    return '<button type="button" class="mi" data-go="' + x[4] + '"><span class="mic">' + ic(x[1], 22) + '</span><span class="col grow" style="gap:0"><b>' + x[0] + '</b><span class="xs muted">' + x[2] + '</span></span>' + (x[3] ? '<span class="badge">' + x[3] + '</span>' : '') + ic('right', 18) + '</button>';
+  }).join('') + '</div><span class="xs muted" style="text-align:center">เฉพาะแอดมิน</span></div>';
+}
+function aDayView() {
+  var A = S.A, d = A.day;
+  var h = subtop('ปิดยอดรายวัน', 'admin') + '<div class="main">';
+  h += '<div class="between"><button type="button" class="iconbtn" data-aday="-1" aria-label="วันก่อน">' + ic('back', 22) + '</button><b>' + thDate(A.date, true) + '</b><button type="button" class="iconbtn" data-aday="1"' + (A.date >= today() ? ' style="opacity:.3" disabled' : '') + ' aria-label="วันถัดไป">' + ic('right', 22) + '</button></div>';
+  var un = (S.home && S.home.adminTodo && S.home.adminTodo.unclosed) || [];
+  if (un.length) h += '<div class="fchips">' + un.map(function (u) { return '<button type="button" data-adate="' + u + '" class="' + (u === A.date ? 'on' : '') + '">ยังไม่ปิด ' + thDate(u) + '</button>'; }).join('') + '</div>';
+  if (!d) return h + spin() + '</div>';
+  h += '<div class="card pcard" style="gap:10px"><b>วันนี้งานออฟฟิศสร้างรายได้ไหม?</b><span class="xs muted">ทีมตกลงกันในประชุมช่วงค่ำ · ใช้กับทุกคนที่ทำงานออฟฟิศวันนี้</span>' +
+    '<div class="seg2s"><button type="button" data-rev="1" class="' + (d.revenue ? 'on' : '') + '">สร้างรายได้ (40/360)</button><button type="button" data-rev="0" class="' + (!d.revenue ? 'on' : '') + '">ไม่ได้สร้าง (20/380)</button></div></div>';
+  var shown = d.rows.filter(function (r) { return r.type || r.segs.length; });
+  shown.forEach(function (r) {
+    h += '<div class="card pcard"><div class="between"><div class="row">' + av({ name: r.name, color: r.color }) + '<div class="col" style="gap:0"><b data-nt>' + esc(r.name) + '</b><span class="xs muted">' + esc(r.reason) + '</span></div></div>' + typeChip(r.type) + '</div>';
+    r.segs.forEach(function (sg) {
+      h += '<div class="segrow">' + typeChip(sg.type) + '<span class="grow">' + esc(sg.start) + ' – ' + (sg.end ? esc(sg.end) : '<i>ยังไม่เลิก</i>') + ' · ' + hrs(sg.day) + (sg.eve ? ' + ค่ำ ' + hrs(sg.eve) : '') +
+        (sg.flag ? '<br><span class="xs" style="color:var(--warn)">' + esc(sg.flag) + '</span>' : '') + '</span><button type="button" class="btn sm" data-editseg="' + esc(sg.id) + '|' + esc(r.pid) + '">แก้</button></div>';
+    });
+    h += '<div class="row xs" style="flex-wrap:wrap;gap:6px"><span class="muted">ประเภทวัน:</span>' + ['', 'หน้างาน', 'ออฟฟิศ'].map(function (t) {
+      return '<button type="button" class="opt' + ((r.override || '') === t ? ' on' : '') + '" data-settype="' + esc(r.pid) + '|' + t + '">' + (t || 'อัตโนมัติ') + '</button>';
+    }).join('') + '<button type="button" class="opt" data-addseg="' + esc(r.pid) + '">+ เพิ่มเวลา</button></div>' +
+      '<div class="between small"><span>' + hrs(r.dayH) + (r.eveH ? ' · ค่ำ ' + hrs(r.eveH) : '') + '</span><span>เงินสด <b style="color:var(--cash)">' + money(r.cash) + '</b> · ทิพย์ <b style="color:var(--tip)">' + money(r.tip + r.eveTip) + '</b></span></div>' +
+      (r.confirmed ? '<span class="chip ' + (r.changed ? 'warn' : 'ok') + '" style="align-self:flex-start;white-space:normal">' + (r.changed ? 'แก้หลังยืนยัน · กดปิดยอดอีกครั้ง' : 'ยืนยันแล้ว') + (r.ack === 'รับทราบ' ? ' · รับทราบแล้ว' : r.ack === 'แย้ง' ? ' · ขอทบทวน: ' + esc(r.note) : '') + '</span>' : '') + '</div>';
+  });
+  var idle = d.rows.filter(function (r) { return !r.type && !r.segs.length; });
+  if (idle.length) h += '<div class="card">' + idle.map(function (r) { return '<div class="arow">' + av({ name: r.name, color: r.color }) + '<b class="small grow" data-nt>' + esc(r.name) + '</b><span class="chip none">ไม่มีข้อมูลวันนี้</span><button type="button" class="btn sm" data-addseg="' + esc(r.pid) + '">+ เวลา</button></div>'; }).join('') + '</div>';
+  h += '<div class="card"><div class="kv"><span>รวมเงินสดวันนี้</span><b style="color:var(--cash)">' + money(d.totals.cash) + '</b></div><div class="kv"><span>รวมเงินทิพย์วันนี้</span><b style="color:var(--tip)">' + money(d.totals.tip) + '</b></div></div>' +
+    '<button type="button" class="btn primary block" data-act="confirmday">' + (d.closed ? 'ปิดยอดอีกครั้ง (อัปเดต)' : 'ยืนยันและปิดยอดวันนี้') + '</button>';
+  return h + '</div>';
+}
+function aPayView() {
+  var A = S.A, w = A.week, ev = (A.events || []).filter(function (e) { return e.kind === 'วันจ่ายเงิน'; });
+  var h = subtop('จ่ายเงิน', 'admin') + '<div class="main">';
+  h += '<div class="card pcard" style="gap:10px"><b>วันจ่ายเงิน</b><span class="xs muted">กำหนดเองแต่ละครั้ง · ขึ้นในปฏิทินของทีมและแจ้งเตือนทุกคน</span>' +
+    '<div class="row"><div class="datef grow"><input type="date" id="payday" value="' + addDays(today(), 1) + '" min="' + today() + '"></div><button type="button" class="btn primary" data-act="addpay">บันทึก</button></div>' +
+    (A.events == null ? spin() : ev.length ? '<div class="card" style="border-radius:12px">' + ev.map(function (e) { return '<div class="hrow"><i class="i-pay" style="width:10px;height:10px;border-radius:5px;display:inline-block"></i><span class="grow">' + thDate(e.date, true) + '</span><button type="button" class="xbtn" data-delev="' + esc(e.id) + '" aria-label="ลบ">' + ic('close', 16) + '</button></div>'; }).join('') + '</div>' : '<span class="small muted">ยังไม่ได้กำหนดวันจ่าย</span>') + '</div>';
+  h += '<div class="between"><button type="button" class="iconbtn" data-awk="-7" aria-label="สัปดาห์ก่อน">' + ic('back', 22) + '</button><b>สัปดาห์ ' + weekLabel(A.wk) + '</b><button type="button" class="iconbtn" data-awk="7"' + (A.wk >= weekStart(today()) ? ' style="opacity:.3" disabled' : '') + ' aria-label="สัปดาห์ถัดไป">' + ic('right', 22) + '</button></div>';
+  if (!w) return h + spin() + '</div>';
+  h += '<div class="card">' + w.rows.map(function (r) {
+    return '<div class="arow">' + av(r) + '<span class="col grow" style="gap:0"><b class="small" data-nt>' + esc(r.name) + '</b><span class="xs"><span style="color:var(--cash)">เงินสด ' + money(r.cash) + (r.adv ? ' − เบิก ' + money(r.adv) : '') + '</span> · <span style="color:var(--tip)">ทิพย์ ' + money(r.tip) + '</span></span>' +
+      '<span class="xs muted">' + hrs(r.hours) + ' · ช่วงค่ำ ' + r.eveDays + '/' + r.eveTarget + (r.diligent ? ' ⭐' : '') + (r.pending ? ' · ยังไม่ปิดยอด ' + r.pending + ' วัน' : '') + '</span></span>' +
+      '<span class="col" style="align-items:flex-end;gap:4px"><b style="color:var(--cash)">' + money(r.net) + '</b>' + (r.paid ? '<span class="chip ok">' + ic('check', 14) + 'จ่ายแล้ว</span>' : r.pending ? '<span class="chip warn">ปิดยอดก่อน</span>' : (r.cash || r.adv) ? '<button type="button" class="btn sm soft" data-pay="' + esc(r.id) + '">จ่ายแล้ว</button>' : '<span class="xs muted">ไม่มียอด</span>') + '</span></div>';
+  }).join('') + '</div><div class="card between" style="padding:12px 14px"><span>ยอดที่ยังไม่จ่าย</span><b style="color:var(--cash);font-size:20px">' + money(w.total) + ' บาท</b></div>' +
+    '<button type="button" class="btn soft block" data-act="advance">' + ic('plus', 18) + 'บันทึกเบิกล่วงหน้า</button>';
+  return h + '<span class="xs muted" style="text-align:center">ยอดคำนวณจากสูตรเดิม · เบิกล่วงหน้าหักให้แล้ว</span></div>';
+}
+function aIdeaView() {
+  var t = S.A.ideas, h = subtop('ไอเดีย / Token', 'admin') + '<div class="main">';
+  if (!t) return h + spin() + '</div>';
+  var pend = t.ideas.filter(function (x) { return x.status === 'รอพิจารณา'; });
+  h += '<span class="sect">รอพิจารณา</span>' + (pend.length ? '<div class="card">' + pend.map(function (x) {
+    return '<div class="arow" style="flex-wrap:wrap"><span class="col grow" style="gap:0"><b class="small" data-nt>' + esc(x.title) + '</b><span class="xs muted">โดย <span data-nt>' + esc(x.name) + '</span> · ' + stampTh(x.at.slice(0, 10)) + '</span>' + (x.detail ? '<span class="xs" data-nt>' + esc(x.detail) + '</span>' : '') + '</span>' +
+      '<div class="row" style="width:100%;margin-top:6px"><button type="button" class="btn sm grow" data-idec="' + esc(x.id) + '|0">ไม่ผ่าน</button><button type="button" class="btn sm primary grow" data-idec="' + esc(x.id) + '|1">ผ่าน</button></div></div>';
+  }).join('') + '</div>' : '<div class="card pcard small muted">ไม่มีไอเดียที่รอพิจารณา</div>');
+  h += '<span class="sect">อันดับ Token ของทีม</span><div class="card">' + t.board.map(function (b, i) { return '<div class="arow"><b style="width:18px;color:var(--muted)">' + (i + 1) + '</b>' + av(b) + '<b class="small grow" data-nt>' + esc(b.name) + '</b><b style="color:var(--gold)">' + tk(b.tokens) + '</b></div>'; }).join('') + '</div>';
+  h += '<button type="button" class="btn soft block" data-act="grant">ให้ / หัก Token</button>';
+  var done = t.ideas.filter(function (x) { return x.status !== 'รอพิจารณา'; }).slice(0, 10);
+  if (done.length) h += '<span class="sect">พิจารณาล่าสุด</span><div class="card">' + done.map(function (x) { return '<div class="arow"><span class="col grow" style="gap:0"><b class="small" data-nt>' + esc(x.title) + '</b><span class="xs muted"><span data-nt>' + esc(x.name) + '</span> · ' + stampTh(String(x.decidedAt || x.at).slice(0, 10)) + '</span></span><span class="chip ' + (x.status === 'ผ่าน' ? 'ok' : 'bad') + '">' + esc(x.status) + (x.reward ? ' +' + tk(x.reward) : '') + '</span></div>'; }).join('') + '</div>';
+  return h + '<span class="xs muted" style="text-align:center">กติกาเดิม: ส่งไอเดียหักค่าเสนอ ผ่านแล้วคืน + รางวัล</span></div>';
+}
+function aLvlView() {
+  var A = S.A, y = A.yellow, h = subtop('Level Up', 'admin') + '<div class="main">';
+  if (!y) return h + spin() + '</div>';
+  h += '<div class="card pcard" style="gap:10px"><b>บันทึก Level Up</b>' +
+    '<div class="field"><label for="lvwho">ใคร</label>' + sel('lvwho', y.month.map(function (m) { return [m.id, m.name]; }), '') + '</div>' +
+    '<div class="field"><label for="lvtopic">เรื่อง</label><input id="lvtopic" class="inp" placeholder="เช่น ไม่แจ้งลาล่วงหน้า"></div>' +
+    '<div class="field"><label>เรื่องเดิมซ้ำไหม</label><div class="seg2s"><button type="button" data-lrep="0" class="' + (!A.lvRep ? 'on' : '') + '">ครั้งแรก</button><button type="button" data-lrep="1" class="' + (A.lvRep ? 'on' : '') + '">เรื่องเดิมซ้ำ</button></div></div>' +
+    '<button type="button" class="btn primary block" data-act="lvadd">บันทึก</button></div>';
+  var rows = y.pending.map(function (x) { x.p = true; return x; }).concat(y.recent || []);
+  h += '<span class="sect">รายการล่าสุด</span>' + (rows.length ? '<div class="card">' + rows.map(function (x) {
+    return '<div class="arow">' + av(x) + '<span class="col grow" style="gap:0"><b class="small" data-nt>' + esc(x.topic || 'Level Up') + '</b><span class="xs muted"><span data-nt>' + esc(x.name) + '</span> · ' + stampTh(x.at.slice(0, 10)) + (x.repeat ? ' · เรื่องเดิมซ้ำ' : '') + '</span></span>' + (x.p ? '<button type="button" class="btn sm soft" data-ycp="' + esc(x.id) + '">โพสต์แล้ว</button>' : '<span class="chip ok">โพสต์แล้ว</span>') + '</div>';
+  }).join('') + '</div>' : '<div class="card pcard small muted">ยังไม่มีบันทึก</div>');
+  h += '<span class="sect">เดือนนี้</span><div class="card">' + y.month.map(function (m) { return '<div class="arow">' + av(m) + '<span class="grow" data-nt>' + esc(m.name) + '</span><b>' + m.count + ' ครั้ง</b></div>'; }).join('') + '</div>';
+  return h + '<span class="xs muted" style="text-align:center">กด "โพสต์แล้ว" เมื่อเจ้าตัวโพสต์ทบทวนในกลุ่มปิดแล้ว</span></div>';
+}
+function aTeamView() {
+  var ps = S.A.people, h = subtop('ทีม', 'admin') + '<div class="main">';
+  if (!ps) return h + spin() + '</div>';
+  h += '<div class="card">' + ps.map(function (p) {
+    return '<button type="button" class="arow btnrow item" data-aedit="' + esc(p.id) + '">' + av(p) + '<span class="col grow" style="gap:0"><b class="small"><span data-nt>' + esc(p.name) + '</span>' + (p.admin ? ' <span class="chip office">แอดมิน</span>' : '') + (p.active ? '' : ' <span class="chip leave">ปิดใช้งาน</span>') + '</b><span class="xs muted">มูลค่าวันหน้างาน ' + money(p.siteValue) + ' · ' + (p.tel ? esc(p.tel) : 'ยังไม่มีเบอร์') + ' · LINE ' + (p.lineLinked ? 'ผูกแล้ว' : 'ยังไม่ผูก') + '</span></span>' + ic('right', 18) + '</button>';
+  }).join('') + '</div><button type="button" class="btn soft block" data-aedit="">' + ic('plus', 18) + 'เพิ่มคนในทีม</button>';
+  return h + '</div>';
+}
+function openAEdit(id) {
+  var p = id ? S.A.people.filter(function (x) { return x.id === id; })[0] : null;
+  S.modal = p ? { id: p.id, name: p.name, pin: p.pin, admin: p.admin, siteValue: p.siteValue, eveTarget: p.eveTarget, active: p.active, tel: p.tel, color: p.color } : { id: '', name: '', pin: '', admin: false, siteValue: 500, eveTarget: 4, active: true, tel: '' };
+  renderAEdit();
+}
+function renderAEdit() {
+  var m = S.modal, self = m.id === S.me.id;
+  modal('<div class="grab"></div><div class="row" style="gap:12px">' + (m.id ? av(m, 'md') : '') + '<b class="grow" style="font-size:18px">' + (m.id ? '<span data-nt>' + esc(m.name) + '</span>' : 'เพิ่มคนในทีม') + '</b><button type="button" class="iconbtn" data-close="1" aria-label="ปิด">' + ic('close', 22) + '</button></div>' +
+    '<div class="field"><label for="pm-name">ชื่อเล่น</label><input id="pm-name" class="inp" data-pm="name" value="' + esc(m.name) + '"></div>' +
+    '<div class="field"><label for="pm-pin">PIN (4–6 หลัก ห้ามซ้ำ)</label><input id="pm-pin" class="inp" data-pm="pin" inputmode="numeric" maxlength="6" value="' + esc(m.pin) + '"></div>' +
+    '<div class="field"><label for="pm-tel">เบอร์โทร</label><input id="pm-tel" class="inp" data-pm="tel" inputmode="tel" value="' + esc(m.tel) + '" placeholder="เช่น 081-234-5678"></div>' +
+    '<div class="field"><label for="pm-sv">มูลค่าวันหน้างาน (บาท/วัน)</label><input id="pm-sv" class="inp" data-pm="siteValue" inputmode="numeric" value="' + esc(m.siteValue) + '"><span class="xs muted">เช่น 500 หรือ 400</span></div>' +
+    '<div class="field"><label for="pm-eve">เป้าช่วงค่ำ (วัน/สัปดาห์)</label><input id="pm-eve" class="inp" data-pm="eveTarget" inputmode="numeric" value="' + esc(m.eveTarget) + '"></div>' +
+    '<div class="field"><label>สิทธิ์</label><div class="seg2s"><button type="button" data-prole="1" class="' + (m.admin ? 'on' : '') + '">แอดมิน</button><button type="button" data-prole="0" class="' + (!m.admin ? 'on' : '') + '"' + (self ? ' disabled' : '') + '>ทีม</button></div></div>' +
+    (m.id ? '<div class="field"><label>สถานะ</label><div class="seg2s"><button type="button" data-pact="1" class="' + (m.active ? 'on' : '') + '">ใช้งาน</button><button type="button" data-pact="0" class="' + (!m.active ? 'on' : '') + '"' + (self ? ' disabled' : '') + '>ปิดใช้งาน</button></div></div>' : '<span class="xs muted">คนใหม่เริ่มที่ 100 Token</span>') +
+    '<button type="button" class="btn primary block" data-act="personok">บันทึก</button>');
+}
+function aSetView() {
+  var A = S.A, st = A.settings;
+  var h = subtop('ตั้งค่า', 'admin') + '<div class="main">';
+  var list = (A.events || []).filter(function (e) { return e.kind !== 'วันจ่ายเงิน' && e.date >= addDays(today(), -31); });
+  h += '<span class="sect">วันพระ / วันหยุดราชการ</span><div class="card pcard" style="gap:10px"><span class="xs muted">กรอกล่วงหน้า · ขึ้นในปฏิทินของทุกคน</span>' +
+    '<div class="seg2s"><button type="button" data-htype="วันพระ" class="' + (A.hType === 'วันพระ' ? 'on' : '') + '">วันพระ</button><button type="button" data-htype="วันหยุดราชการ" class="' + (A.hType === 'วันหยุดราชการ' ? 'on' : '') + '">วันหยุดราชการ</button></div>' +
+    '<div class="datef"><input type="date" id="hdate" value="' + today() + '"></div>' + (A.hType === 'วันหยุดราชการ' ? '<input id="hname" class="inp" placeholder="ชื่อวันหยุด เช่น วันรัฐธรรมนูญ">' : '') +
+    '<button type="button" class="btn primary block" data-act="addhol">เพิ่ม</button></div>';
+  if (A.events == null) h += spin();
+  else if (list.length) h += '<div class="card">' + list.map(function (e) { return '<div class="hrow"><i class="' + EV_CLS[e.kind] + '" style="width:10px;height:10px;border-radius:5px;display:inline-block"></i><span class="grow">' + thDate(e.date, true) + ' · ' + (e.name && e.name !== e.kind ? '<span data-nt>' + esc(e.name) + '</span>' : esc(e.kind)) + '</span><button type="button" class="xbtn" data-delev="' + esc(e.id) + '" aria-label="ลบ">' + ic('close', 16) + '</button></div>'; }).join('') + '</div>';
+  if (!st) return h + spin() + '</div>';
+  function inp(k) { var s = st[k]; if (!s) return ''; var v = A.sv[k] != null ? A.sv[k] : s.value; return '<div class="field"><label for="s-' + k + '">' + esc(s.label) + '</label><input id="s-' + k + '" class="inp" data-s="' + k + '" value="' + esc(v) + '"></div>'; }
+  h += '<span class="sect">Level Up</span><div class="card pcard">' + inp('lvGoal') + '</div>';
+  h += '<span class="sect">LINE</span><div class="card pcard small" style="gap:8px"><span>Token: ' + (st._line.token ? 'ใส่แล้ว' : 'ยังไม่ได้ใส่') + ' · กลุ่ม: ' + (st._line.group ? 'เชื่อมแล้ว' : 'ยังไม่เชื่อม') + ' · ผูกบัญชีแล้ว ' + st._line.linked + ' คน</span>' +
+    '<span class="xs muted" data-nt>' + esc((st.lineStatus || {}).value || '') + '</span>' + inp('lineGroupLink') +
+    '<div class="field"><label for="s-ltok">' + (st._line.token ? 'เปลี่ยน' : 'วาง') + ' Channel access token (บอทลงเวลา)</label><input id="s-ltok" class="inp" type="password" autocomplete="off" placeholder="วาง token จาก LINE Developers"></div>' +
+    '<button type="button" class="btn sm" data-act="savelinetoken">บันทึก token</button><span class="xs muted">Token ของ LINE เจ้าของวางเองในช่องนี้ ไม่ต้องส่งในแชท</span>' +
+    '<span class="xs muted">Webhook URL สำหรับ LINE Developers:</span><input class="inp" readonly value="' + esc(st._webhook || '') + '" data-nt>' +
+    (st._line.group ? '<button type="button" class="btn sm" data-act="resetlinegroup">เปลี่ยนกลุ่ม LINE</button>' : '<span class="xs muted">ดึงบอทเข้ากลุ่มทีม แล้วพิมพ์อะไรก็ได้ในกลุ่ม ระบบจะจำกลุ่มเอง</span>') + '</div>';
+  var groups = [['เงินสดและมูลค่าวัน', ['cashSite', 'cashOfficeRev', 'cashOfficeNo', 'officeValue', 'dayHours', 'siteMinHours', 'minHoursCash', 'eveRate']],
+    ['เวลา', ['dayStart', 'lunchStart', 'lunchEnd', 'dayEnd', 'autoClose']], ['Token และไอเดีย', ['ideaFee', 'ideaReward', 'transferLimit']],
+    ['Level Up (กติกา)', ['ycCut1', 'ycCut2', 'ycPages1', 'ycPages2', 'ycClip']], ['แจ้งเตือน LINE', ['remindIn', 'remindOut', 'adminClose']], ['ทั่วไป', ['company', 'pwaUrl']]];
+  groups.forEach(function (g) { h += '<span class="sect">' + g[0] + '</span><div class="card pcard" style="gap:12px">' + g[1].map(inp).join('') + '</div>'; });
+  h += '<a class="small link" href="' + esc(st._sheet) + '" target="_blank" rel="noopener" style="margin:0">เปิด Google Sheets</a>';
+  h += '<button type="button" class="btn primary block" data-act="savesettings">บันทึกการตั้งค่า</button>';
+  return h + '</div>';
+}
+
+/* ---------- ทีม ---------- */
+function teamView() {
+  var t = S.team, h = subtop('ทีม') + '<div class="main">';
+  if (!t) return h + spin() + '</div>';
+  var n = t.now;
+  h += '<div class="count4"><div><b style="color:#1D4ED8">' + n.site + '</b><span>หน้างาน</span></div><div><b style="color:#0284C7">' + n.office + '</b><span>ออฟฟิศ</span></div><div><b style="color:var(--grey)">' + n.leave + '</b><span>ลา/ป่วย</span></div><div><b style="color:var(--bad)">' + n.none + '</b><span>ยังไม่ลงเวลา</span></div></div>';
+  h += '<span class="sect">วันนี้ (' + thDate(t.today, true) + ')</span><div class="card mlist">' + n.people.map(function (p) {
+    var c = p.status === 'หน้างาน' ? 'site' : p.status === 'ออฟฟิศ' ? 'office' : /^(ลา|ป่วย)/.test(p.status) ? 'leave' : p.status === 'เลิกงานแล้ว' ? 'ok' : 'none';
+    var x = t.people.filter(function (q) { return q.id === p.id; })[0] || {};
+    return '<button type="button" class="mi" data-tp="' + esc(p.id) + '">' + av(p, 'md') + '<span class="col grow" style="gap:0"><b data-nt>' + esc(p.name) + '</b><span class="xs muted">' + (p.since ? 'ตั้งแต่ ' + esc(p.since) + ' น.' : p.dayH ? hrs(p.dayH) : esc(p.role || x.role || '')) + '</span></span><span class="chip ' + c + '">' + esc(p.status) + '</span></button>';
+  }).join('') + '</div>';
+  h += '<span class="sect">สัปดาห์นี้</span><div class="card hist">' + t.people.map(function (p) {
+    return '<button type="button" class="item btnrow" data-tp="' + esc(p.id) + '">' + av(p) + '<span class="col grow" style="gap:0"><b class="small" data-nt>' + esc(p.name) + '</b><span class="xs muted">' + hrs(p.hours) + ' · ช่วงค่ำ ' + p.eveDays + '/' + p.eveTarget + ' วัน' + (p.diligent ? ' ⭐' : '') + '</span></span>' +
+      '<span class="xs muted" style="text-align:right">ทิพย์สะสม ' + money(p.tipBalance) + '<br>🪙 ' + tk(p.tokens) + (p.ycMonth ? ' · Level Up ' + p.ycMonth : '') + '</span></button>';
+  }).join('') + '</div><span class="xs muted" style="text-align:center">ทุกคนเห็นเงินเดือนทิพย์และ Token ของกันและกัน (โปร่งใสแบบหุ้นส่วน)</span>';
+  return h + '</div>';
+}
+function openTeamPerson(id) {
+  var p = S.team.people.filter(function (x) { return x.id === id; })[0];
+  if (!p) return;
+  modal('<div class="grab"></div><div class="row" style="gap:14px">' + av(p, 'md') + '<span class="col grow" style="gap:0"><b style="font-size:18px" data-nt>' + esc(p.name) + '</b><span class="small muted">' + esc(p.role) + '</span></span><button type="button" class="iconbtn" data-close="1" aria-label="ปิด">' + ic('close', 22) + '</button></div>' +
+    '<div class="card"><div class="kv"><span>เงินเดือนทิพย์สะสม</span><b>' + money(p.tipBalance) + '</b></div><div class="kv"><span>Token</span><b>' + tk(p.tokens) + '</b></div><div class="kv"><span>ชั่วโมงสัปดาห์นี้</span><b>' + hrs(p.hours) + '</b></div><div class="kv"><span>ช่วงค่ำสัปดาห์นี้</span><b>' + p.eveDays + '/' + p.eveTarget + ' วัน</b></div><div class="kv"><span>Level Up เดือนนี้</span><b>' + p.ycMonth + ' ครั้ง</b></div></div>' +
+    (S.me.admin ? '<button type="button" class="btn block" data-slip="' + weekStart(today()) + '" data-pid="' + esc(p.id) + '">' + ic('doc', 18) + 'ดูสลิปสัปดาห์นี้</button>' : ''));
+}
+
+/* ---------- Contact ---------- */
+function contactView() {
+  var c = S.contacts;
+  var h = '<div class="search">' + ic('search', 20) + '<input id="cq" placeholder="ค้นหาด้วยชื่อ หรือเบอร์โทร" value="' + esc(S.q) + '"></div>';
+  if (!c) return h + spin();
+  var q = S.q.trim().replace(/-/g, ''), list = c.filter(function (p) { return !q || p.name.indexOf(q) >= 0 || String(p.tel).replace(/-/g, '').indexOf(q) >= 0; });
+  h += '<div class="grp">' + ic('chev', 18) + 'รายชื่อ (' + list.length + ')</div>';
+  h += list.map(function (p) {
+    return '<div class="ct" data-person="' + esc(p.id) + '">' + av(p, 'md') + '<span class="col grow" style="gap:0"><b data-nt>' + esc(p.name) + '</b><span class="small muted">' + esc(p.role) + ' · ' + (p.tel ? esc(p.tel) : 'ยังไม่มีเบอร์') + '</span></span>' +
+      (p.tel ? '<a class="call" href="tel:' + esc(String(p.tel).replace(/[^\d+]/g, '')) + '" aria-label="โทรหา ' + esc(p.name) + '">' + ic('phone', 20) + '</a>' : '') + '</div>';
+  }).join('');
+  if (!list.length) h += '<div class="empty small muted">ไม่พบรายชื่อ</div>';
+  return h + '<div class="main"><span class="xs muted" style="text-align:center">แอดมินกรอกเบอร์ในหน้า การดำเนินการ &gt; ทีม</span></div>';
+}
+function openContact(id) {
+  var p = (S.contacts || []).filter(function (x) { return x.id === id; })[0];
+  if (!p) return;
+  modal('<div class="grab"></div><div class="row" style="gap:14px">' + av(p, 'md') + '<span class="col grow" style="gap:0"><b style="font-size:18px" data-nt>' + esc(p.name) + '</b><span class="small muted">' + esc(p.role) + '</span></span><button type="button" class="iconbtn" data-close="1" aria-label="ปิด">' + ic('close', 22) + '</button></div>' +
+    '<div class="card"><div class="kv"><span>เบอร์โทร</span><b>' + (p.tel ? esc(p.tel) : 'ยังไม่มีเบอร์') + '</b></div></div>' +
+    (p.tel ? '<div class="row"><button type="button" class="btn grow" data-copy="' + esc(p.tel) + '">' + ic('copy', 18) + 'คัดลอกเบอร์</button><a class="btn primary grow" href="tel:' + esc(String(p.tel).replace(/[^\d+]/g, '')) + '">' + ic('phone', 18) + 'โทร</a></div>' : ''));
+}
+
+/* ---------- ฉัน / โปรไฟล์ ---------- */
+function meView() {
+  var me = S.me;
+  var h = '<div class="mehead">' + av(me, 'gold xl') + '<div class="col" style="gap:2px"><span style="font-size:22px;font-weight:700" data-nt>' + esc(me.name) + '</span><span style="opacity:.92">' + (me.admin ? 'แอดมิน' : 'ทีม') + '</span>' + (me.joined ? '<span class="small" style="opacity:.92">เริ่มงาน ' + thDate(me.joined) + '</span>' : '') + '</div></div>';
+  h += '<div class="main"><div class="card mlist">' +
+    '<button type="button" class="mi" data-go="prof"><span class="mic">' + ic('me', 22) + '</span><span class="col grow" style="gap:0"><b>โปรไฟล์ของฉัน</b><span class="xs muted">ประวัติเงินรายสัปดาห์ ลา/ป่วย ไอเดีย</span></span>' + ic('right', 18) + '</button>' +
+    '<button type="button" class="mi" data-go="port"><span class="mic">' + ic('port', 22) + '</span><span class="col grow" style="gap:0"><b>Portfolio</b><span class="xs muted">ผลงานและสถิติการทำงาน</span></span>' + ic('right', 18) + '</button>' +
+    '<div class="mi" style="cursor:default"><span class="mic">' + ic('globe', 22) + '</span><span class="col grow" style="gap:0"><b>ภาษา</b><span class="xs muted">ไทย / English</span></span>' +
+    '<span class="langseg"><button type="button" data-lang="th" class="' + (S.lang === 'th' ? 'on' : '') + '">TH</button><button type="button" data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">EN</button></span></div>' +
+    '</div><div class="card mlist"><button type="button" class="mi" data-act="logout" style="color:var(--bad)"><span class="mic" style="background:#FDECEC;color:var(--bad)">' + ic('logout', 22) + '</span><b class="grow">ออกจากระบบ</b></button></div>' +
+    '<span class="xs muted" style="text-align:center">ภาษาที่เลือกจำไว้ในเครื่องนี้ · ข้อความที่คนพิมพ์เอง (ชื่อไอเดีย หมายเหตุ) แสดงตามที่พิมพ์</span></div>';
+  return h;
+}
+function profView() {
+  var p = S.prof, h = subtop('โปรไฟล์ของฉัน', 'me');
+  if (!p) return h + '<div class="main">' + spin() + '</div>';
+  h += '<div class="tabs">' + [['weeks', 'เงินรายสัปดาห์'], ['leave', 'ลา/ป่วย'], ['ideas', 'ไอเดีย'], ['tok', 'Token']].map(function (t) { return '<button type="button" data-ptab="' + t[0] + '" class="' + (S.ptab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div class="main">';
+  if (S.ptab === 'weeks') h += '<div class="card hist">' + p.weeks.map(function (w) {
+    return '<button type="button" class="item btnrow" data-slip="' + w.week + '"><span class="col grow" style="gap:1px"><b class="small">' + weekLabel(w.week) + '</b><span class="xs muted">' + hrs(w.hours) + ' · หน้างาน ' + w.site + ' · ออฟฟิศ ' + w.office + (w.leave ? ' · ลา ' + w.leave : '') + ' · ช่วงค่ำ ' + w.eveDays + ' วัน</span></span>' +
+      '<span class="col" style="align-items:flex-end;gap:0"><b style="color:var(--cash)">' + money(w.net) + '</b><span class="xs" style="color:var(--tip)">ทิพย์ ' + money(w.tip) + '</span>' + (w.paid ? '<span class="chip ok">จ่ายแล้ว</span>' : '') + '</span></button>';
+  }).join('') + '</div>';
+  else if (S.ptab === 'leave') h += p.leaves.length ? '<div class="card hist">' + p.leaves.map(function (l) { return '<div class="item"><span class="col grow" style="gap:0"><span>' + thDate(l.date, true) + (l.hours ? ' · ' + esc(l.hours) : '') + '</span>' + (l.note ? '<span class="xs muted" data-nt>' + esc(l.note) + '</span>' : '') + '</span>' + typeChip(l.kind) + '</div>'; }).join('') + '</div>' : '<div class="card pcard small muted">ยังไม่มีประวัติการลา</div>';
+  else if (S.ptab === 'ideas') h += p.ideas.length ? '<div class="card hist">' + p.ideas.map(function (x) { return '<div class="item"><span class="col grow" style="gap:0"><b class="small" data-nt>' + esc(x.title) + '</b><span class="xs muted">' + stampTh(x.at.slice(0, 10)) + (x.comment ? ' · 💬 <span data-nt>' + esc(x.comment) + '</span>' : '') + '</span></span><span class="chip ' + (x.status === 'ผ่าน' ? 'ok' : x.status === 'ไม่ผ่าน' ? 'bad' : 'warn') + '">' + esc(x.status) + (x.reward ? ' +' + tk(x.reward) : '') + '</span></div>'; }).join('') + '</div>' : '<div class="card pcard small muted">ยังไม่มีไอเดีย</div>';
+  else h += tokHistory(p.tokenHistory);
+  return h + '</div>';
+}
+function portView() {
+  var p = S.prof, me = S.me;
+  var h = '<div class="phead"><button type="button" class="back" data-go="me" aria-label="กลับ">' + ic('back', 26) + '</button><div class="ttl">Portfolio</div>' +
+    '<div class="row" style="gap:14px">' + av(me, 'gold xl') + '<div class="col" style="gap:2px"><span style="font-size:22px;font-weight:700" data-nt>' + esc(me.name) + '</span><span style="opacity:.92">' + (me.admin ? 'แอดมิน' : 'ทีม') + '</span>' +
+    (p && p.joined ? '<span class="small" style="opacity:.92">เริ่มงาน ' + thDate(p.joined) + '</span>' : '') + '</div></div></div><div class="main">';
+  if (!p) return h + spin() + '</div>';
+  var st = p.stats;
+  h += '<span class="sect">สถิติการทำงาน</span><div class="stat3"><div><b>' + st.days + '</b><span>วันทำงาน</span></div><div><b style="color:#1D4ED8">' + st.site + '</b><span>หน้างาน</span></div><div><b style="color:#0284C7">' + st.office + '</b><span>ออฟฟิศ</span></div></div>';
+  var hit = p.weeks.filter(function (w) { return p.eveTarget && w.eveDays >= p.eveTarget; }).length;
+  h += '<div class="card"><div class="kv"><span>ชั่วโมงทำงานรวม (ปิดยอดแล้ว)</span><b>' + hrs(st.hours) + '</b></div>' +
+    '<div class="kv" style="flex-direction:column;gap:8px"><div class="between"><span class="muted">ช่วงค่ำ: สัปดาห์ที่เข้าครบเป้า (6 สัปดาห์ล่าสุด)</span><b>' + hit + ' / ' + p.weeks.length + '</b></div><div class="bar"><i style="width:' + Math.round(hit / (p.weeks.length || 1) * 100) + '%"></i></div></div></div>';
+  h += learnDash();
+  var passed = p.ideas.filter(function (x) { return x.status === 'ผ่าน'; });
+  var gains = p.tokenHistory.filter(function (t) { return t.kind === 'ไอเดียผ่าน' || t.kind === 'รางวัล'; });
+  var sum = gains.reduce(function (s, t) { return s + t.delta; }, 0);
+  h += '<span class="sect">ผลงานและรางวัล</span><div class="stat2"><div><b style="color:var(--or)">' + passed.length + '</b><span>ไอเดียที่ผ่าน</span></div><div><b style="color:var(--gold)">+' + tk(sum) + '</b><span>Token จากผลงาน</span></div></div>';
+  if (gains.length) h += '<div class="card hist">' + gains.slice(0, 8).map(function (t) {
+    var idea = t.kind === 'ไอเดียผ่าน';
+    return '<div class="item"><span style="width:36px;height:36px;border-radius:10px;background:' + (idea ? 'var(--orSoft);color:var(--or)' : 'var(--goldSoft);color:var(--gold)') + ';display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ic(idea ? 'idea' : 'star', 20) + '</span><span class="col grow" style="gap:0"><b class="small">' + (idea ? 'ไอเดีย: ' : '') + '<span data-nt>' + esc(t.note) + '</span></b><span class="xs muted">' + stampTh(t.at.slice(0, 10)) + '</span></span><b style="color:var(--gold)">+' + tk(t.delta) + '</b></div>';
+  }).join('') + '</div>';
+  return h + '<span class="xs muted" style="text-align:center">ไม่แสดงยอดเงิน (อยู่ใน Wallet) และไม่แสดง Level Up</span></div>';
+}
+function learnDash() {
+  var L = S.learn;
+  if (!L) return '<span class="sect">การเรียนรู้</span>' + spin();
+  var me = S.me.id;
+  var mine = L.links.filter(function (x) { return x.views.some(function (v) { return v.pid === me; }); });
+  var shared = L.links.filter(function (x) { return x.pid === me; });
+  var tm = today().slice(0, 7), lm = addMonths(tm, -1);
+  function vAt(x) { return (x.views.filter(function (v) { return v.pid === me; })[0] || {}).at || ''; }
+  var thisM = mine.filter(function (x) { return vAt(x).slice(0, 7) === tm; }).length, lastM = mine.filter(function (x) { return vAt(x).slice(0, 7) === lm; }).length;
+  var mx = Math.max.apply(null, CATS.map(function (c) { return mine.filter(function (x) { return x.cat === c[0]; }).length; }).concat([1]));
+  var h = '<span class="sect">การเรียนรู้</span><div class="stat3"><div><b style="color:var(--or)">' + mine.length + '</b><span>ดูแล้ว (เรื่อง)</span></div><div><b>' + shared.length + '</b><span>แชร์ให้ทีม</span></div><div><b style="color:var(--ok)">' + thisM + '</b><span>เดือนนี้ (ก่อนหน้า ' + lastM + ')</span></div></div>';
+  h += '<div class="card pcard" style="gap:10px"><span class="small" style="font-weight:600">แยกตามหมวด</span>' + CATS.map(function (c) {
+    var n = mine.filter(function (x) { return x.cat === c[0]; }).length;
+    return '<div class="hbar"><span>' + c[0] + '</span><span class="t"><i style="width:' + Math.round(n / mx * 100) + '%;background:' + c[1] + '"></i></span><b style="text-align:right">' + n + '</b></div>';
+  }).join('') + '</div>';
+  var last = mine.slice(0, 3);
+  if (last.length) h += '<div class="card hist">' + last.map(function (x) {
+    var v = x.views.filter(function (w) { return w.pid === me; })[0], c = catColor(x.cat);
+    return '<div class="item"><span style="width:36px;height:36px;border-radius:10px;background:' + c + '1A;color:' + c + ';display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ic(isYt(x.url) ? 'play' : 'link', 18) + '</span><span class="col grow" style="gap:0"><b class="small" data-nt>' + esc(x.title) + '</b><span class="xs muted" data-nt>' + esc(v && v.note ? v.note : x.cat) + '</span></span></div>';
+  }).join('') + '</div>';
+  return h;
+}
+
+/* ---------- ไอเดียที่ผ่าน ---------- */
+function ideasView() {
+  var t = S.tokens, h = subtop('ไอเดียที่ผ่าน') + '<div class="main"><button type="button" class="btn soft block" data-act="idea">' + ic('idea', 18) + 'เสนอไอเดีย</button>';
+  if (!t) return h + spin() + '</div>';
+  var list = t.ideas.filter(function (x) { return x.status === 'ผ่าน'; });
+  var mine = t.ideas.filter(function (x) { return x.pid === S.me.id && x.status === 'รอพิจารณา'; });
+  if (mine.length) h += '<span class="sect">ไอเดียของฉันที่รอพิจารณา</span><div class="card hist">' + mine.map(function (x) { return '<div class="item"><b class="small grow" data-nt>' + esc(x.title) + '</b><span class="chip warn">รอพิจารณา</span></div>'; }).join('') + '</div>';
+  var G = ['linear-gradient(135deg,#F5793B,#F0485F)', 'linear-gradient(135deg,#F59E0B,#F05B2F)', 'linear-gradient(135deg,#EC4899,#F0485F)', 'linear-gradient(135deg,#F97316,#E11D48)'];
+  h += list.length ? list.map(function (x, i) {
+    return '<button type="button" class="card" data-ideaview="' + esc(x.id) + '" style="overflow:hidden;padding:0;text-align:left;cursor:pointer"><div style="height:8px;background:' + G[i % 4] + '"></div><div style="padding:12px 14px;display:flex;flex-direction:column;gap:4px"><b data-nt>' + esc(x.title) + '</b><span class="small muted">โดย <span data-nt>' + esc(x.name) + '</span> · ' + stampTh(String(x.decidedAt || x.at).slice(0, 10)) + '</span><span class="chip ok" style="align-self:flex-start">ผ่าน' + (x.reward ? ' · +' + tk(x.reward) + ' Token' : '') + '</span></div></button>';
+  }).join('') : '<div class="card pcard small muted">ยังไม่มีไอเดียที่ผ่าน</div>';
+  return h + '</div>';
+}
+function openIdeaView(id) {
+  var pool = ((S.home && S.home.ideasPassed) || []).concat((S.tokens && S.tokens.ideas) || []);
+  var x = pool.filter(function (i) { return i.id === id; })[0];
+  if (!x) return;
+  modal('<div class="grab"></div><div style="min-height:90px;border-radius:14px;background:var(--grad);color:#fff;display:flex;align-items:flex-end;padding:12px 14px;font-weight:700;font-size:18px" data-nt>' + esc(x.title) + '</div>' +
+    '<div class="card"><div class="kv"><span>เสนอโดย</span><b data-nt>' + esc(x.name) + '</b></div><div class="kv"><span>ผ่านเมื่อ</span><b>' + stampTh(String(x.decidedAt || x.at).slice(0, 10)) + '</b></div><div class="kv"><span>รางวัล</span><b style="color:var(--gold)">+' + tk(x.reward) + ' Token</b></div></div>' +
+    (x.detail ? '<span class="small" data-nt>' + esc(x.detail) + '</span>' : '') + (x.comment ? '<span class="small muted">💬 <span data-nt>' + esc(x.comment) + '</span></span>' : '') + '<button type="button" class="btn block" data-close="1">ปิด</button>');
+}
+
+/* ---------- Learn ---------- */
+function isYt(u) { return /youtu\.?be/i.test(u || ''); }
+function learnArt() {
+  return '<svg width="200" height="150" viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="132" rx="72" ry="9" fill="#FFE1D4"/><path d="M38 70c0-34 30-56 62-56s66 18 66 52-26 56-64 56-64-18-64-52z" fill="#FFEDE5"/>' +
+    '<rect x="62" y="62" width="76" height="52" rx="8" fill="#fff" stroke="#F7B9A2" stroke-width="2"/><path d="M100 66v44" stroke="#F7B9A2" stroke-width="2"/><path d="M70 74h22M70 82h22M70 90h16M108 74h22M108 82h22M108 90h16" stroke="#F9C9B6" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M60 44 100 28l40 16-40 16z" fill="#F05B2F"/><path d="M78 52v12c6 5 14 7 22 7s16-2 22-7V52" fill="#F5793B"/><path d="M140 44v18" stroke="#F05B2F" stroke-width="3" stroke-linecap="round"/><circle cx="140" cy="64" r="4" fill="#F05B2F"/></svg>';
+}
+function learnView() {
+  var L = S.learn;
+  var h = subtop('Learn') + '<div class="tabs">' + [['home', 'หน้าหลัก'], ['course', 'คอร์สเรียน']].map(function (t) { return '<button type="button" data-ltab="' + t[0] + '" class="' + (S.ltab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  if (!L) return h + spin();
+  if (S.ltab === 'home') {
+    if (!L.stories.length) {
+      h += '<div class="empty">' + learnArt() + '<span class="t1">มาเริ่มสร้างสตอรี่กันเลย!</span><span class="small muted">เล่าสั้น ๆ ว่าช่วงค่ำวันนี้เรียนอะไร ได้อะไร ให้ทีมเห็นด้วยกัน</span>' +
+        '<button type="button" class="btn primary" data-act="story" style="margin-top:8px;padding:0 26px">สร้างสตอรี่</button></div>';
+    } else {
+      h += '<div class="main">' + L.stories.map(function (s) {
+        return '<div class="story"><div class="row">' + av({ name: s.by, color: s.color }) + '<span class="col grow" style="gap:0"><b data-nt>' + esc(s.by) + '</b><span class="xs muted">' + stampTh(s.at) + '</span></span></div>' +
+          '<span data-nt style="white-space:pre-wrap">' + esc(s.text) + '</span>' + (s.url ? '<a class="btn sm" href="' + esc(s.url) + '" target="_blank" rel="noopener" style="align-self:flex-start">' + ic(isYt(s.url) ? 'play' : 'link', 16) + 'เปิดลิงก์</a>' : '') + '</div>';
+      }).join('') + '</div><button type="button" class="fab" data-act="story">' + ic('plus', 18) + 'สร้างสตอรี่</button>';
+    }
+  } else {
+    var list = L.links.filter(function (x) { return S.lcat === 'all' || x.cat === S.lcat; });
+    h += '<div class="main"><div class="fchips"><button type="button" data-lcat="all" class="' + (S.lcat === 'all' ? 'on' : '') + '">ทั้งหมด (' + L.links.length + ')</button>' + CATS.map(function (c) {
+      var n = L.links.filter(function (x) { return x.cat === c[0]; }).length;
+      return '<button type="button" data-lcat="' + esc(c[0]) + '" class="' + (S.lcat === c[0] ? 'on' : '') + '"><i style="width:8px;height:8px;border-radius:4px;background:' + c[1] + ';display:inline-block"></i>' + c[0] + ' (' + n + ')</button>';
+    }).join('') + '</div>';
+    h += list.length ? list.map(linkCard).join('') : '<div class="empty small muted">ยังไม่มีลิงก์ในหมวดนี้ · กด "แชร์ลิงก์" เพื่อเพิ่ม</div>';
+    h += '<span class="xs muted" style="text-align:center">ทุกคนแชร์ได้ · ทุกคนเห็นว่าใครดูอะไร · กด "ดูแล้ว" ยังไม่ได้ Token</span></div>' +
+      '<button type="button" class="fab" data-act="share">' + ic('plus', 18) + 'แชร์ลิงก์</button>';
+  }
+  return h;
+}
+function linkCard(x) {
+  var c = catColor(x.cat), seen = x.views.some(function (v) { return v.pid === S.me.id; });
+  var src = isYt(x.url) ? 'YouTube' : 'เว็บไซต์';
+  return '<div class="lk"><div class="th" style="background:linear-gradient(135deg,' + c + ',' + c + 'CC)"><span class="src">' + src + '</span><span class="pl" style="color:' + c + '">' + ic(isYt(x.url) ? 'play' : 'link', 24) + '</span></div>' +
+    '<div class="bd"><span class="catchip" style="background:' + c + '1A;color:' + c + '">' + esc(x.cat) + '</span><b data-nt>' + esc(x.title) + '</b>' +
+    '<span class="xs muted">แชร์โดย <span data-nt>' + esc(x.by) + '</span> · ' + stampTh(x.at.slice(0, 10)) + '</span>' + (x.note ? '<span class="small" style="color:#4A4E5A" data-nt>"' + esc(x.note) + '"</span>' : '') +
+    '<div class="between" style="margin-top:4px"><button type="button" class="row" data-viewers="' + esc(x.id) + '" style="border:0;background:none;padding:0;cursor:pointer;gap:8px"><span class="avs">' + x.views.slice(0, 5).map(function (v) { return av(v); }).join('') + '</span><span class="xs muted">' + (x.views.length ? 'ดูแล้ว ' + x.views.length + ' คน' : 'ยังไม่มีคนดู') + '</span></button>' +
+    '<span class="row" style="gap:6px"><a class="btn sm" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + ic('link', 16) + 'เปิด</a>' +
+    (seen ? '<span class="chip ok">' + ic('check', 14) + 'ดูแล้ว</span>' : '<button type="button" class="btn sm soft" data-seen="' + esc(x.id) + '">ดูแล้ว</button>') + '</span></div></div></div>';
+}
+function linkOf(id) { return (S.learn && S.learn.links || []).filter(function (x) { return x.id === id; })[0]; }
+function openViewers(id) {
+  var x = linkOf(id); if (!x) return;
+  modal(mhead('ใครดูแล้วบ้าง') + '<b class="small" data-nt>' + esc(x.title) + '</b>' +
+    (x.views.length ? '<div class="card hist">' + x.views.map(function (v) { return '<div class="item">' + av(v) + '<span class="col grow" style="gap:0"><b class="small" data-nt>' + esc(v.name) + '</b><span class="xs muted" data-nt>' + (v.note ? esc(v.note) : '—') + '</span></span></div>'; }).join('') + '</div>' : '<span class="small muted">ยังไม่มีคนดู</span>'));
+}
+function openSeen(id) {
+  var x = linkOf(id); if (!x) return;
+  modal(mhead('ดูแล้ว') + '<b class="small" data-nt>' + esc(x.title) + '</b>' +
+    '<div class="field"><label for="seennote">ได้อะไรจากเรื่องนี้ (1 บรรทัด)</label><input id="seennote" class="inp" placeholder="เช่น ได้วิธีเช็คโคนต้นก่อนใส่ปุ๋ย"></div>' +
+    '<button type="button" class="btn primary block" data-seenok="' + esc(id) + '">บันทึกว่าดูแล้ว</button><span class="xs muted">ทุกคนในทีมเห็นสิ่งที่เขียน · ยังไม่ได้ Token</span>');
+}
+function openShare() {
+  modal(mhead('แชร์ลิงก์ความรู้') +
+    '<div class="field"><label for="shurl">ลิงก์ (YouTube หรือคอร์สฟรี)</label><input id="shurl" class="inp" placeholder="https://..." inputmode="url"></div>' +
+    '<div class="field"><label for="shtitle">ชื่อเรื่อง</label><input id="shtitle" class="inp" placeholder="เช่น วิธีตัดแต่งกิ่งทุเรียน"></div>' +
+    '<div class="field"><label for="shcat">หมวด</label>' + sel('shcat', CATS.map(function (c) { return c[0]; }), S.lcat !== 'all' ? S.lcat : CATS[0][0]) + '</div>' +
+    '<div class="field"><label for="shnote">ได้อะไรจากเรื่องนี้</label><input id="shnote" class="inp" placeholder="เขียนสั้น ๆ ให้ทีมอยากกดดู"></div>' +
+    '<button type="button" class="btn primary block" data-act="shareok">แชร์ให้ทีม</button>');
+}
+function openStory() {
+  modal(mhead('สร้างสตอรี่') + '<div class="field"><label for="sttext">วันนี้เรียนอะไร ได้อะไร</label><textarea id="sttext" class="inp" placeholder="เช่น เรียนตัดต่อคลิป ได้วิธีใส่ซับให้อ่านง่าย"></textarea></div>' +
+    '<div class="field"><label for="sturl">ลิงก์ (ไม่บังคับ)</label><input id="sturl" class="inp" placeholder="https://..." inputmode="url"></div>' +
+    '<button type="button" class="btn primary block" data-act="storyok">โพสต์</button>');
+}
+
+/* ---------- แจ้งเตือน ---------- */
+var NK = { leave: ['cal', '#64748B'], pay: ['wallet', '#059669'], link: ['link', '#059669'], idea: ['idea', '#F05B2F'], lvl: ['lvl', '#F05B2F'] };
+function notiText(n) {
+  if (n.kind === 'leave') return '<span data-nt>' + esc(n.name) + '</span> แจ้ง' + esc(n.what) + ' ' + rangeTh(n.from, n.to) + (n.hours ? ' · ' + esc(n.hours) : '');
+  if (n.kind === 'pay') return 'วันจ่ายเงิน ' + thDate(n.from, true);
+  if (n.kind === 'link') return '<span data-nt>' + esc(n.name) + '</span> แชร์ลิงก์ใหม่ในหมวด' + esc(n.what) + ': <span data-nt>' + esc(n.title) + '</span>';
+  if (n.kind === 'idea') return 'ไอเดียของ <span data-nt>' + esc(n.name) + '</span> ผ่านแล้ว' + (n.reward ? ' +' + tk(n.reward) + ' Token' : '') + ': <span data-nt>' + esc(n.title) + '</span>';
+  if (n.kind === 'lvl') return 'Level Up: <span data-nt>' + esc(n.title || '') + '</span> · ' + esc(n.status);
+  return '';
+}
+function notiView() {
+  var list = S.notices, s = seenIds();
+  var h = subtop('การแจ้งเตือน');
+  if (!list) return h + spin();
+  var u = unread();
+  h += '<div class="between" style="padding:10px 16px;background:#fff;border-bottom:1px solid var(--line2)"><span class="small muted">' + (u ? 'ยังไม่อ่าน ' + u + ' รายการ' : 'อ่านครบแล้ว') + '</span>' + (u ? '<button type="button" class="link" data-act="readall">อ่านทั้งหมด</button>' : '') + '</div>';
+  h += list.length ? list.map(function (n) {
+    var k = NK[n.kind] || NK.idea, un = s.indexOf(n.id) < 0;
+    return '<button type="button" class="nt' + (un ? ' unread' : '') + '" data-noti="' + esc(n.id) + '"><span class="ni" style="background:' + k[1] + '1A;color:' + k[1] + '">' + ic(k[0], 20) + '</span><span class="col grow" style="gap:2px"><span style="font-size:14.5px' + (un ? ';font-weight:600' : '') + '">' + notiText(n) + '</span><span class="xs muted">' + stampTh(n.at) + '</span></span>' + (un ? '<span class="ud"></span>' : '') + '</button>';
+  }).join('') : '<div class="empty small muted">ยังไม่มีการแจ้งเตือน</div>';
+  return h + '<div class="main"><span class="xs muted" style="text-align:center">แจ้งเตือนในแอป ไม่ใช้โควตาข้อความ LINE · แตะเพื่อไปหน้านั้น</span></div>';
+}
+function markSeen(ids) { var s = seenIds(); ids.forEach(function (i) { if (s.indexOf(i) < 0) s.push(i); }); sjson('tp_seen', s.slice(-300)); }
+
+/* ---------- หน้าต่างอื่น ---------- */
+function openTransfer() {
+  var list = (S.tokens && S.tokens.board) || [];
+  modal(mhead('โอน Token ให้เพื่อน') + '<div class="field"><label for="m-to">ให้ใคร</label>' + sel('m-to', list.filter(function (p) { return p.id !== S.me.id; }).map(function (p) { return [p.id, p.name]; }), '') + '</div>' +
+    '<div class="field"><label for="m-amt">จำนวน Token</label><input id="m-amt" class="inp" inputmode="decimal" placeholder="เช่น 1"></div>' +
+    '<div class="field"><label for="m-tn">ขอบคุณเรื่อง</label><input id="m-tn" class="inp" placeholder="เช่น ช่วยขนของ"></div>' +
+    '<button type="button" class="btn primary block" data-act="transferok">โอน</button>');
+}
+function openIdea() {
+  var fee = S.tokens ? S.tokens.ideaFee : 0.5;
+  modal(mhead('เสนอไอเดีย') + '<div class="notice">ค่าเสนอไอเดีย ' + tk(fee) + ' Token · ถ้าผ่านได้คืนพร้อมรางวัล</div>' +
+    '<div class="field"><label for="m-it">หัวข้อ</label><input id="m-it" class="inp" placeholder="เช่น ระบบน้ำหยดแปลงใหม่"></div>' +
+    '<div class="field"><label for="m-id">รายละเอียด</label><textarea id="m-id" class="inp" placeholder="ทำอะไร ได้ประโยชน์อะไร"></textarea></div>' +
+    '<button type="button" class="btn primary block" data-act="ideaok">ส่งไอเดีย</button>');
+}
+function openSeg(segId, pid) {
+  var d = S.A.day, sg = null, r = null;
+  d.rows.forEach(function (x) { if (x.pid === pid) { r = x; x.segs.forEach(function (s) { if (s.id === segId) sg = s; }); } });
+  S.modal = { id: sg ? sg.id : '', pid: pid, date: d.date, type: sg ? sg.type : 'ออฟฟิศ', start: sg ? sg.start : '08:00', end: sg ? sg.end : '17:00', name: r ? r.name : '' };
+  renderSeg();
+}
+function renderSeg() {
+  var m = S.modal;
+  modal(mhead((m.id ? 'แก้เวลา ' : 'เพิ่มเวลา ') + m.name) + '<div class="seg2s">' + ['หน้างาน', 'ออฟฟิศ'].map(function (t) { return '<button type="button" data-mtype="' + t + '" class="' + (m.type === t ? 'on' : '') + '">' + t + '</button>'; }).join('') + '</div>' +
+    '<div class="row"><div class="field grow"><label for="m-s">เริ่ม</label><div class="datef"><input id="m-s" type="time" data-m="start" value="' + esc(m.start) + '"></div></div>' +
+    '<div class="field grow"><label for="m-e">สิ้นสุด</label><div class="datef"><input id="m-e" type="time" data-m="end" value="' + esc(m.end) + '"></div></div></div>' +
+    '<span class="xs muted">ระบบเก็บประวัติการแก้ไขทุกครั้ง</span><button type="button" class="btn primary block" data-act="segok">บันทึก</button>' +
+    (m.id ? '<button type="button" class="btn danger block" data-act="segdel">ลบช่วงเวลานี้</button>' : ''));
+}
+function openAdvance() {
+  modal(mhead('บันทึกเบิกล่วงหน้า') + '<div class="field"><label for="a-p">ใคร</label>' + sel('a-p', S.A.week.rows.map(function (r) { return [r.id, r.name]; }), '') + '</div>' +
+    '<div class="field"><label for="a-a">จำนวนเงิน (บาท)</label><input id="a-a" class="inp" inputmode="decimal"></div><div class="field"><label for="a-n">หมายเหตุ</label><input id="a-n" class="inp"></div>' +
+    '<button type="button" class="btn primary block" data-act="advok">บันทึก</button>');
+}
+function openGrant() {
+  modal(mhead('ให้ / หัก Token') + '<div class="field"><label for="g-p">ใคร</label>' + sel('g-p', S.A.ideas.board.map(function (b) { return [b.id, b.name]; }), '') + '</div>' +
+    '<div class="field"><label for="g-a">จำนวน (ติดลบ = หัก)</label><input id="g-a" class="inp" inputmode="decimal" placeholder="เช่น 5 หรือ -2"></div>' +
+    '<div class="field"><label for="g-n">เหตุผล</label><input id="g-n" class="inp" placeholder="เช่น ผ่านการประเมินเดือนนี้"></div>' +
+    '<button type="button" class="btn primary block" data-act="grantok">บันทึก</button>');
+}
+function openDecide(id, pass) {
+  S.modal = { id: id, pass: pass };
+  modal(mhead(pass ? 'ไอเดียผ่าน' : 'ไอเดียไม่ผ่าน') + (pass ? '<div class="field"><label for="i-r">รางวัล Token (เว้นว่าง = ค่าเริ่มต้น)</label><input id="i-r" class="inp" inputmode="decimal"></div><span class="xs muted">ค่าเสนอไอเดียจะคืนให้อัตโนมัติ</span>' : '') +
+    '<div class="field"><label for="i-c">ความเห็นถึงเจ้าของไอเดีย</label><input id="i-c" class="inp"></div><button type="button" class="btn primary block" data-act="decideok">บันทึก</button>');
+}
+function openDispute(date) {
+  S.modal = { date: date };
+  modal(mhead('ขอทบทวนยอด ' + thDate(date, true)) + '<div class="field"><label for="m-dn">บอกแอดมินว่าไม่ตรงตรงไหน</label><textarea id="m-dn" class="inp" placeholder="เช่น วันนั้นลงหน้างานถึงบ่ายสาม"></textarea></div><button type="button" class="btn primary block" data-act="disputeok">ส่ง</button>');
+}
+function modal(html) { var m = $('#modal'); m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>'; m.hidden = false; i18n(m); }
+function closeModal() { var m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
+
+/* ---------- เหตุการณ์ ---------- */
+function done(p, msg, after) { S.busy = true; return p.then(function (r) { S.busy = false; if (msg) toast(msg); if (after) after(r); return r; }).catch(function (e) { S.busy = false; fail(e); }); }
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest('button,a,[data-person]');
+  if (!el) { if (ev.target.id === 'modal') closeModal(); return; }
+  var d = el.dataset;
+  if (el.disabled) return;
+  if (el.tagName === 'A') { if (el.classList.contains('call')) ev.stopPropagation(); return; }
+  if (S.busy && (d.act || d.in || d.pay)) return;
+  if (d.close) { closeModal(); return; }
+  if (d.lang) { S.lang = d.lang; store('tp_lang', d.lang); render(); return; }
+  if (d.pinfor != null && el.hasAttribute('data-pinfor')) { S.pinFor = d.pinfor; S.pin = ''; S.pinErr = ''; render(); return; }
+  if (d.pin) { pinPress(d.pin); return; }
+  if (d.go) { go(d.go); return; }
+  if (d.in) { doClock('in', d.in); return; }
+  if (d.person != null && el.hasAttribute('data-person')) { openContact(d.person); return; }
+  if (d.tp) { openTeamPerson(d.tp); return; }
+  if (d.copy) { try { navigator.clipboard.writeText(d.copy); toast('คัดลอกเบอร์แล้ว'); } catch (e) { toast(d.copy); } return; }
+  if (d.slip) { openSlip(d.slip, d.pid || ''); return; }
+  if (d.ideaview) { openIdeaView(d.ideaview); return; }
+  if (d.ack) { done(api('ackDay', d.ack, true, ''), 'รับทราบแล้ว', loadHome); return; }
+  if (d.dispute) { openDispute(d.dispute); return; }
+  if (d.span) { readLeave(); S.lv.span = d.span; render(); return; }
+  if (d.wtab) { S.wtab = d.wtab; render(); return; }
+  if (d.ptab) { S.ptab = d.ptab; render(); return; }
+  if (d.ltab) { S.ltab = d.ltab; render(); return; }
+  if (d.lcat) { S.lcat = d.lcat; render(); return; }
+  if (d.who != null && el.hasAttribute('data-who')) { S.calWho = d.who; render(); return; }
+  if (d.cm) { S.calYm = addMonths(S.calYm, +d.cm); S.calSel = S.calYm === today().slice(0, 7) ? today() : S.calYm + '-01'; loadMonth(); return; }
+  if (d.day) { S.calSel = d.day; render(); return; }
+  if (d.jump) { var jy = d.jump.slice(0, 7); S.calSel = d.jump; if (jy !== S.calYm) { S.calYm = jy; loadMonth(); } else render(); return; }
+  if (d.leaveon) { go('leave', { date: d.leaveon }); return; }
+  if (d.reply) { var rv = val('rp-' + d.reply); done(api('saveLevelUpReply', d.reply, rv), 'บันทึกแล้ว', function (l) { S.lvl = l; render(); }); return; }
+  if (d.viewers) { openViewers(d.viewers); return; }
+  if (d.seen) { openSeen(d.seen); return; }
+  if (d.seenok) { done(api('markViewed', d.seenok, val('seennote')), 'บันทึกว่าดูแล้ว', function (l) { S.learn = l; closeModal(); render(); }); return; }
+  if (d.noti) {
+    var n = (S.notices || []).filter(function (x) { return x.id === d.noti; })[0]; markSeen([d.noti]);
+    if (!n) return;
+    if (n.kind === 'leave' || n.kind === 'pay') { S.calSel = n.from; S.calYm = n.from.slice(0, 7); S.month = null; go('cal', { ym: S.calYm }); }
+    else if (n.kind === 'link') { S.ltab = 'course'; go('learn'); }
+    else if (n.kind === 'idea') go('ideas'); else if (n.kind === 'lvl') go('yc');
+    return;
+  }
+  /* แอดมิน */
+  if (d.aday) { S.A.date = addDays(S.A.date, +d.aday); LOAD.a_day(); return; }
+  if (d.adate) { S.A.date = d.adate; LOAD.a_day(); return; }
+  if (d.awk) { S.A.wk = addDays(S.A.wk, +d.awk); LOAD.a_pay(); return; }
+  if (d.rev) { done(api('adminSetRevenue', S.A.date, d.rev === '1'), '', function (r) { S.A.day = r; render(); }); return; }
+  if (d.settype != null && el.hasAttribute('data-settype')) { var st0 = d.settype.split('|'); done(api('adminSetType', S.A.date, st0[0], st0[1]), '', function (r) { S.A.day = r; render(); }); return; }
+  if (d.editseg) { var es = d.editseg.split('|'); openSeg(es[0], es[1]); return; }
+  if (d.addseg) { openSeg('', d.addseg); return; }
+  if (d.mtype) { S.modal.type = d.mtype; S.modal.start = val('m-s'); S.modal.end = val('m-e'); renderSeg(); return; }
+  if (d.pay) { done(api('adminMarkPaid', S.A.wk, [d.pay]), 'บันทึกจ่ายแล้ว', function (w) { S.A.week = w; render(); }); return; }
+  if (d.delev) { done(api('adminDeleteEvent', d.delev), 'ลบแล้ว', function (e) { S.A.events = e; S.month = null; render(); }); return; }
+  if (d.idec) { var ix = d.idec.split('|'); openDecide(ix[0], ix[1] === '1'); return; }
+  if (d.lrep) { S.A.lvRep = d.lrep === '1'; Array.prototype.forEach.call(document.querySelectorAll('[data-lrep]'), function (b) { b.classList.toggle('on', b.dataset.lrep === d.lrep); }); return; }
+  if (d.ycp) { done(api('adminYellowPosted', d.ycp), 'บันทึกว่าโพสต์แล้ว', function (y) { S.A.yellow = y; render(); }); return; }
+  if (d.aedit != null && el.hasAttribute('data-aedit')) { openAEdit(d.aedit); return; }
+  if (d.prole) { S.modal.admin = d.prole === '1'; renderAEdit(); return; }
+  if (d.pact) { S.modal.active = d.pact === '1'; renderAEdit(); return; }
+  if (d.htype) { S.A.hType = d.htype; render(); return; }
+  switch (d.act) {
+    case 'reload': location.reload(); break;
+    case 'bootstrap': done(call('bootstrapAdmin', val('b-n'), val('b-p')), '', loggedIn); break;
+    case 'pinback': S.pinFor = null; S.pin = ''; S.pinErr = ''; render(); break;
+    case 'switch': var o = localOpen(); if (o) doClock('switch', o.type === 'หน้างาน' ? 'ออฟฟิศ' : 'หน้างาน'); break;
+    case 'out': openOut(); break;
+    case 'outok': doClock('out', ''); break;
+    case 'lvsend': sendLeave(); break;
+    case 'linegroup': var lg = S.home && S.home.lineGroupLink; if (lg) window.open(lg, '_blank', 'noopener'); else toast('แอดมินยังไม่ได้ตั้งลิงก์กลุ่ม LINE (การดำเนินการ > ตั้งค่า)'); break;
+    case 'transfer': if (!S.tokens) loadTokens(); openTransfer(); break;
+    case 'transferok': done(api('transferToken', val('m-to'), val('m-amt'), val('m-tn')), 'โอนแล้ว', function () { closeModal(); loadTokens(); loadHome(); }); break;
+    case 'idea': openIdea(); break;
+    case 'ideaok': done(api('submitIdea', val('m-it'), val('m-id')), 'ส่งไอเดียแล้ว รอพิจารณา', function () { closeModal(); loadTokens(); loadHome(); }); break;
+    case 'disputeok': done(api('ackDay', S.modal.date, false, val('m-dn')), 'ส่งคำขอทบทวนให้แอดมินแล้ว', function () { closeModal(); loadHome(); }); break;
+    case 'logout': api('logout').catch(function () {}); S.token = null; S.me = null; S.home = null; store('tp_token', null); sjson('tp_me', null); sjson('tp_home', null); S.view = 'home'; loadBoot(); render(); break;
+    case 'readall': markSeen((S.notices || []).map(function (n) { return n.id; })); render(); break;
+    case 'share': openShare(); break;
+    case 'shareok': done(api('shareLink', val('shurl').trim(), val('shtitle'), val('shcat'), val('shnote')), 'แชร์ให้ทีมแล้ว', function (l) { S.learn = l; S.ltab = 'course'; closeModal(); render(); }); break;
+    case 'story': openStory(); break;
+    case 'storyok': done(api('postStory', val('sttext'), val('sturl').trim()), 'โพสต์สตอรี่แล้ว', function (l) { S.learn = l; S.ltab = 'home'; closeModal(); render(); }); break;
+    /* แอดมิน */
+    case 'confirmday': done(api('adminConfirmDay', S.A.date, S.A.day.revenue), 'ปิดยอดแล้ว', function (r) { S.A.day = r; render(); loadHome(); }); break;
+    case 'segok': var m = S.modal; done(api('adminSaveSeg', { id: m.id, pid: m.pid, date: m.date, type: m.type, start: val('m-s'), end: val('m-e') }), 'บันทึกแล้ว', function (r) { S.A.day = r; closeModal(); render(); }); break;
+    case 'segdel': if (!S.modal.armed) { S.modal.armed = true; toast('แตะ "ลบ" อีกครั้งเพื่อยืนยัน'); return; } done(api('adminDeleteSeg', S.modal.id), 'ลบแล้ว', function (r) { S.A.day = r; closeModal(); render(); }); break;
+    case 'addpay': var pdv = val('payday'); if (!pdv) return; done(api('adminSaveEvent', { date: pdv, kind: 'วันจ่ายเงิน', name: 'วันจ่ายเงิน' }), 'บันทึกวันจ่ายเงินแล้ว · ขึ้นในปฏิทินและแจ้งเตือนทุกคน', function (e) { S.A.events = e; S.month = null; render(); }); break;
+    case 'advance': openAdvance(); break;
+    case 'advok': done(api('adminAddAdvance', val('a-p'), val('a-a'), val('a-n'), ''), 'บันทึกเบิกแล้ว', function (w) { S.A.week = w; closeModal(); render(); }); break;
+    case 'grant': openGrant(); break;
+    case 'grantok': done(api('adminGrantToken', val('g-p'), val('g-a'), val('g-n')), 'บันทึกแล้ว', function (t) { S.A.ideas = t; closeModal(); render(); }); break;
+    case 'decideok': var mm = S.modal; done(api('adminDecideIdea', mm.id, mm.pass, mm.pass ? val('i-r') : '', val('i-c')), 'บันทึกแล้ว', function (t) { S.A.ideas = t; closeModal(); render(); loadHome(); }); break;
+    case 'lvadd': var tp = val('lvtopic').trim(); if (!tp) { toast('ใส่เรื่องก่อน'); return; } done(api('adminIssueYellow', val('lvwho'), S.A.lvRep, tp), 'บันทึก Level Up แล้ว', function (y) { S.A.yellow = y; render(); }); break;
+    case 'personok': ['name', 'pin', 'tel', 'siteValue', 'eveTarget'].forEach(function (k) { var e = document.querySelector('[data-pm="' + k + '"]'); if (e) S.modal[k] = e.value; });
+      done(api('adminSavePerson', S.modal), 'บันทึกแล้ว', function (p) { S.A.people = p; closeModal(); render(); }); break;
+    case 'addhol': var hd = val('hdate'); if (!hd) return; done(api('adminSaveEvent', { date: hd, kind: S.A.hType, name: S.A.hType === 'วันหยุดราชการ' ? val('hname') : 'วันพระ' }), 'เพิ่มในปฏิทินแล้ว', function (e) { S.A.events = e; S.month = null; render(); }); break;
+    case 'savelinetoken': done(api('adminSetLineToken', val('s-ltok')), 'บันทึก LINE token แล้ว', function (st) { S.A.settings = st; render(); }); break;
+    case 'resetlinegroup': done(api('adminResetLineGroup'), 'ล้างกลุ่มแล้ว ดึงบอทเข้ากลุ่มใหม่ได้เลย', function (st) { S.A.settings = st; render(); }); break;
+    case 'savesettings': done(api('adminSaveSettings', S.A.sv), 'บันทึกการตั้งค่าแล้ว', function (st) { S.A.settings = st; S.A.sv = {}; render(); loadHome(); }); break;
+  }
+});
+document.addEventListener('change', function (ev) {
+  var id = ev.target.id;
+  if (S.view === 'leave' && /^lv(type|date|dateto)$/.test(id)) {
+    readLeave();
+    if (id === 'lvdate' && (!S.lv.dateTo || S.lv.dateTo < S.lv.date)) S.lv.dateTo = S.lv.date;
+    render();
+  }
+});
+document.addEventListener('input', function (ev) {
+  var t = ev.target, d = t.dataset || {};
+  if (d.s) { S.A.sv[d.s] = t.value; return; }
+  if (t.id === 'cq') { S.q = t.value; var pos = t.selectionStart; render(); var c = document.getElementById('cq'); if (c) { c.focus(); try { c.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } }
+});
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+setInterval(function () { if (S.view === 'home' && S.token && localOpen() && $('#modal').hidden) render(); }, 60000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.token) { flush(); if (S.view === 'home') { loadHome(); loadNotices(); } } });
+
+/* ---------- ภาษา ไทย / English ---------- */
+var EN = {}, EN_PH = [], EN_RX = [], EN_PRX = [];
+/* EN-DICT */
+var WD_EN = { 'อา': 'Sun', 'จ': 'Mon', 'อ': 'Tue', 'พ': 'Wed', 'พฤ': 'Thu', 'ศ': 'Fri', 'ส': 'Sat' };
+var WDL_EN = { 'อาทิตย์': 'Sunday', 'จันทร์': 'Monday', 'อังคาร': 'Tuesday', 'พุธ': 'Wednesday', 'พฤหัสบดี': 'Thursday', 'ศุกร์': 'Friday', 'เสาร์': 'Saturday' };
+var MON_EN = { 'ม.ค.': 'Jan', 'ก.พ.': 'Feb', 'มี.ค.': 'Mar', 'เม.ย.': 'Apr', 'พ.ค.': 'May', 'มิ.ย.': 'Jun', 'ก.ค.': 'Jul', 'ส.ค.': 'Aug', 'ก.ย.': 'Sep', 'ต.ค.': 'Oct', 'พ.ย.': 'Nov', 'ธ.ค.': 'Dec' };
+var MONF_EN = { 'มกราคม': 'January', 'กุมภาพันธ์': 'February', 'มีนาคม': 'March', 'เมษายน': 'April', 'พฤษภาคม': 'May', 'มิถุนายน': 'June', 'กรกฎาคม': 'July', 'สิงหาคม': 'August', 'กันยายน': 'September', 'ตุลาคม': 'October', 'พฤศจิกายน': 'November', 'ธันวาคม': 'December' };
+var MRE = '(ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.|ธ\\.ค\\.)';
+function yr(y) { return y ? ' ' + (+y - 543) : ''; }
+EN_RX = [
+  [new RegExp('(อาทิตย์|จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์) (\\d{1,2}) ' + MRE + '(?: (\\d{4}))?', 'g'), function (m, w, d, mo, y) { return WDL_EN[w] + ' ' + d + ' ' + MON_EN[mo] + yr(y); }],
+  [new RegExp('(^|[\\s(])(?:(อา|พฤ|จ|อ|พ|ศ|ส)\\. )?(\\d{1,2}) ' + MRE + '(?: (\\d{4}))?', 'g'), function (m, pre, w, d, mo, y) { return pre + (w ? WD_EN[w] + ' ' : '') + d + ' ' + MON_EN[mo] + yr(y); }],
+  [/(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)(?: (\d{4}))?/g, function (m, mo, y) { return MONF_EN[mo] + yr(y); }],
+  [/(\d+) ชม\. (\d+) น\./g, '$1 h $2 m'],
+  [/([\d.,]+) ชม\./g, '$1 h'],
+  [/(\d{1,2}:\d{2}) น\./g, '$1'],
+  [/(\d+) นาที/g, '$1 min']
+];
+var LV_EN = { 'ลากิจ': 'Personal leave', 'ลาป่วย': 'Sick leave', 'ลาพักร้อน': 'Vacation leave', 'ลาคลอด': 'Maternity leave', 'ลาอื่น ๆ': 'Other leave', 'ลา': 'Leave', 'ป่วย': 'Sick' };
+function T(x) { return trPart(x); }
+EN = {
+  /* เข้าสู่ระบบ */
+  'ลงเวลาและเงินเดือน': 'Time & Pay', 'แตะชื่อของคุณเพื่อเข้าสู่ระบบ': 'Tap your name to sign in', 'เข้าครั้งเดียวอยู่ในระบบได้ 90 วัน': 'Sign in once, stay signed in for 90 days',
+  'เข้าสู่ระบบ': 'Sign in', 'สวัสดี': 'Hello', 'ใส่ PIN': 'Enter PIN', 'PIN ไม่ถูกต้อง': 'Incorrect PIN', 'ใส่ PIN ผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่': 'Too many wrong PINs. Wait 10 minutes and try again',
+  'กลับ': 'Back', 'ลบ': 'Delete', 'ตั้งค่าครั้งแรก': 'First-time setup', 'สร้างบัญชีแอดมินคนแรก แล้วค่อยเพิ่มคนในทีมในหน้า การดำเนินการ > ทีม': 'Create the first admin account, then add your team under Actions > Team',
+  'ชื่อของคุณ': 'Your name', 'เช่น โรส': 'e.g. Rose', 'PIN (ตัวเลข 4–6 หลัก)': 'PIN (4–6 digits)', 'สร้างบัญชีแอดมิน': 'Create admin account', 'หน้านี้ขึ้นครั้งเดียว ตอนที่ระบบยังไม่มีแอดมิน': 'This page appears only once, while the system has no admin',
+  'ยังไม่มีรายชื่อในระบบ': 'No team members yet', 'เปิดแอปไม่ได้': "Can't open the app", 'ลองใหม่': 'Try again', 'ยังไม่ได้ตั้งลิงก์เซิร์ฟเวอร์': 'Server link not set',
+  /* หน้าแรก */
+  'อรุณสวัสดิ์': 'Good morning', 'สวัสดีตอนบ่าย': 'Good afternoon', 'สวัสดีตอนเย็น': 'Good evening', 'กำลังโหลด…': 'Loading…', 'กำลังทำงาน': 'Working',
+  'กด "ลงเวลา" เพื่อเปลี่ยนงานหรือเลิกงาน': 'tap "Clock" to switch work or clock out', 'พร้อมเริ่มงานหรือยัง?': 'Ready to start?',
+  'กดปุ่มด้านล่าง เพื่อเริ่มทำงานหรือเช็คสถานะต่าง ๆ ได้เลยค่ะ': 'Use the buttons below to start work or check your status',
+  'ถ้ามาทำงานได้ กด "ลงเวลา" ระบบจะยกเลิกการลาวันนี้ให้': 'If you can work after all, tap "Clock" and today\'s leave is cancelled',
+  'ลงเวลา': 'Clock', 'ลางาน': 'Leave', 'ล่วงเวลา': 'Evening', 'เอกสาร': 'Documents', 'การดำเนินการ': 'Actions', 'Calendar': 'Calendar',
+  'ยืนยันแล้ว': 'confirmed', 'ขอทบทวน': 'Ask to review', 'รับทราบ': 'Acknowledge', 'กลุ่ม LINE': 'LINE group', 'ข่าวสาร': 'News', 'ดูทั้งหมด': 'See all',
+  'อ่านรายละเอียด': 'Read more', 'ยังไม่มีไอเดียที่ผ่าน · เสนอไอเดียได้ที่ Wallet': 'No approved ideas yet · propose one in Wallet',
+  'หน้าแรก': 'Home', 'ปฏิทิน': 'Calendar', 'ทีม': 'Team', 'ฉัน': 'Me', 'การแจ้งเตือน': 'Notifications', 'เมนูหลัก': 'Main menu', 'Contact': 'Contact',
+  'Level Up': 'Level Up', '💡 ไอเดียที่ผ่าน': '💡 Approved idea', 'โดย': 'by', 'เงินสด': 'Cash', 'ทิพย์': 'virtual',
+  'สิ่งที่ต้องทำ': 'To do', 'แอดมินยังไม่ได้ตั้งลิงก์กลุ่ม LINE (การดำเนินการ > ตั้งค่า)': 'The admin hasn\'t set the LINE group link yet (Actions > Settings)',
+  /* ลงเวลา */
+  'ลงเวลา · เข้างาน': 'Clock in', 'กดเข้างาน = พร้อมทำงานแล้ว เลือกว่าวันนี้ทำแบบไหน': 'Clocking in = ready to work. Choose today\'s work type',
+  'หน้างาน': 'On-site', 'ออฟฟิศ': 'Office', 'ออกไปทำงานที่แปลง/ลูกค้า': 'Out at a plot / client', 'ออนไลน์ หลังบ้าน เรียน': 'Online, back office, learning',
+  'เลิกงาน': 'Clock out', 'ปิด': 'Close', 'เข้างาน': 'Clock in', 'ยืนยันเลิกงาน': 'Confirm clock out', 'ช่วงนี้ทำไปแล้ว': 'This stint so far',
+  'ไม่มีสัญญาณ · กดได้ตามปกติ แอปจะเก็บเวลาที่กดไว้ในเครื่อง แล้วส่งเองเมื่อมีสัญญาณ': 'No signal · tap as usual; the app keeps the time on this phone and sends it when the signal returns',
+  'ไม่มีสัญญาณ': 'No signal', 'ลงเวลาได้ตามปกติ': 'you can still clock in/out', 'จะส่งเองเมื่อมีสัญญาณ': 'will send when the signal returns',
+  'บันทึกในเครื่อง รอส่งเมื่อมีสัญญาณ': 'saved on this phone, will send when online', 'มีสัญญาณแล้ว': 'Back online', '✓ เลิกงานแล้ว': '✓ Clocked out',
+  'เปลี่ยนงาน': 'Switch', 'เลิกงานแล้ว': 'Clocked out', 'ยังไม่ลงเวลา': 'Not clocked in', 'ยังไม่เลิก': 'still working',
+  /* ลางาน */
+  'ประเภท': 'Type', 'กรุณาเลือก': 'Please choose', 'ลากิจ': 'Personal leave', 'ลาป่วย': 'Sick leave', 'ลาพักร้อน': 'Vacation leave', 'ลาคลอด': 'Maternity leave', 'ลาอื่น ๆ': 'Other leave',
+  'เหตุผลการลา': 'Reason for leave', 'เช่น ไปงานศพญาติ': 'e.g. a family funeral', 'ช่วงเวลา': 'Duration', 'ทั้งวัน': 'Full day', 'ชั่วโมง': 'Hours',
+  'ตั้งแต่วันที่': 'From', 'ถึงวันที่': 'To', 'ลา 1 วัน': '1 day', 'ลาวันเดียวให้เลือกวันเดียวกันทั้ง 2 ช่อง': 'for one day, pick the same date in both fields',
+  'วันที่ต้องการลา': 'Date', 'ตั้งแต่': 'From', 'ถึง': 'To', 'ลารายชั่วโมงเป็นการบันทึก': 'Hourly leave is a record only', 'เงินยังคิดตามชั่วโมงที่ทำงานจริงเหมือนเดิม': 'pay is still based on hours actually worked',
+  'ข้อมูลเพิ่มเติม': 'Details', 'ระบุรายละเอียดเพิ่มเติม': 'Add details', 'ไม่ต้องรออนุมัติ': 'No approval needed', 'ส่งแล้วมีผลทันที และขึ้นในปฏิทินของทีม': 'takes effect immediately and shows in the team calendar',
+  'วันที่ลาทั้งวันไม่ได้เงินสดและเงินเดือนทิพย์': 'full leave days earn no cash or virtual salary', 'ส่งเอกสาร': 'Submit',
+  'กรุณาเลือกประเภทการลา': 'Please choose a leave type', 'กรุณาใส่เหตุผลการลา': 'Please enter a reason', 'กรุณาเลือกวันที่': 'Please choose a date',
+  'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม': 'The end date can\'t be before the start date', 'เวลาสิ้นสุดต้องหลังเวลาเริ่ม': 'The end time must be after the start time', 'กรุณาใส่ข้อมูลเพิ่มเติม': 'Please add details',
+  'ส่งใบลาแล้ว': 'Leave submitted', 'บันทึกในเครื่องแล้ว จะส่งเมื่อมีสัญญาณ': 'Saved on this phone, will send when online',
+  'แจ้งย้อนหลังได้ไม่เกิน 7 วัน': 'You can only backdate up to 7 days', 'กดเลิกงานก่อน แล้วค่อยแจ้งลา': 'Clock out first, then request leave', 'ลาได้ครั้งละไม่เกิน 90 วัน': 'Up to 90 days per request',
+  /* ล่วงเวลา */
+  'หน้านี้ใช้ดู': 'This page shows the', '(เรียน ประชุมสั้น สรุปงาน)': '(learning, short meetings, wrap-ups)', 'ตอนนี้บันทึกชั่วโมงอย่างเดียว ยังไม่คิดเงิน': 'hours are recorded only, not paid yet', 'ไม่ใช่ระบบ OT': 'this is not overtime pay',
+  'วัน (เป้า)': 'days (goal)', 'เบี้ยขยัน': 'Diligence bonus', 'สัปดาห์ก่อน ๆ': 'Earlier weeks', 'สัปดาห์นี้ยังไม่มีช่วงค่ำ': 'No evening sessions this week',
+  /* Wallet */
+  'ยอดเงินค้างจ่ายจริง': 'Cash due', 'บาท': 'THB', 'จ่ายเงินสดตามวันจ่ายเงินที่แอดมินกำหนด หลังปิดยอดครบ': 'Cash is paid on the payday set by the admin, after all days are closed',
+  'เงินสะสม (เงินเดือนทิพย์)': 'Savings (virtual salary)', 'ยอด Token': 'Token balance', 'แลกเป็นโบนัสได้เมื่อบริษัทถึงเป้า': 'Redeemable as a bonus when the company hits its goal',
+  'โอนให้เพื่อน': 'Send to a friend', 'เงินทิพย์': 'Virtual', 'จ่ายแล้ว': 'Paid', 'ยังไม่มีรายการ': 'No entries yet', 'เริ่มต้น': 'Starting balance', 'Token เริ่มต้น': 'Starting Tokens',
+  'โอนออก': 'Sent', 'โอนเข้า': 'Received', 'ค่าเสนอไอเดีย': 'Idea fee', 'คืนค่าเสนอไอเดีย': 'Idea fee refund', 'ไอเดียผ่าน': 'Idea approved', 'รางวัล': 'Reward', 'หัก': 'Deduction',
+  /* Calendar */
+  'ลาที่กำลังจะมาถึง': 'Upcoming leave', 'ทุกคน': 'Everyone', 'วันพระ': 'Buddhist holy day', 'วันหยุดราชการ': 'Public holiday', 'มีคนลา': 'Someone on leave', 'วันจ่ายเงิน': 'Payday',
+  'ลา/ป่วย': 'Leave/Sick', 'ลาวันนี้': 'Request leave', 'ยังไม่มีใครแจ้งลาวันนี้': 'No leave requested for this day', 'ไม่มีการลงเวลาวันนี้': 'No time records this day',
+  'วันพระ / วันหยุดราชการ / วันจ่ายเงิน แอดมินกำหนดในหน้า การดำเนินการ': 'Holy days, public holidays and paydays are set by the admin under Actions',
+  'เดือนก่อน': 'Previous month', 'เดือนถัดไป': 'Next month', 'จ.': 'Mon', 'อ.': 'Tue', 'พ.': 'Wed', 'พฤ.': 'Thu', 'ศ.': 'Fri', 'ส.': 'Sat', 'อา.': 'Sun',
+  'ม.ค.': 'Jan', 'ก.พ.': 'Feb', 'มี.ค.': 'Mar', 'เม.ย.': 'Apr', 'พ.ค.': 'May', 'มิ.ย.': 'Jun', 'ก.ค.': 'Jul', 'ส.ค.': 'Aug', 'ก.ย.': 'Sep', 'ต.ค.': 'Oct', 'พ.ย.': 'Nov', 'ธ.ค.': 'Dec',
+  'วันนี้': 'Today', 'วันพ่อแห่งชาติ': "Father's Day", 'วันรัฐธรรมนูญ': 'Constitution Day', 'วันสิ้นปี': "New Year's Eve", 'วันขึ้นปีใหม่': "New Year's Day",
+  /* เอกสาร */
+  'สลิปรายสัปดาห์': 'Weekly slips', 'สัปดาห์นี้': 'This week', 'ยังไม่จ่าย': 'not paid yet', 'เงินสดจ่ายจริง': 'Cash paid', 'เงินเดือนทิพย์สัปดาห์นี้': 'Virtual salary this week',
+  'รอยืนยัน': 'pending', 'ยังไม่มีวันทำงาน': 'No work days yet', 'จ่ายเงินสดหลังแอดมินปิดยอดครบทุกวัน': 'Cash is paid after the admin closes every day', 'สัปดาห์ก่อน': 'Previous week', 'สัปดาห์ถัดไป': 'Next week',
+  'สลิปรายสัปดาห์ ': 'Weekly slip', 'วันไม่ได้สร้างรายได้': 'non-revenue day', 'วันสร้างรายได้': 'revenue day', '(ไม่ถึงเกณฑ์)': '(below threshold)',
+  /* Level Up */
+  'วันต่อเนื่อง': 'day streak', 'เดือนนี้ยังไม่มีบันทึก': 'No records this month', 'นับวันต่อเนื่องที่ไม่มีบันทึก Level Up': 'Counts consecutive days without a Level Up record',
+  'เดือนนี้': 'This month', 'ทำครบแล้ว': 'Done', 'รอทำ': 'To do', '6 เดือนย้อนหลัง': 'Last 6 months', 'แท่งเตี้ยลง = พัฒนาขึ้น': 'Shorter bars = improving',
+  'รายการแต่ละครั้ง': 'Records', 'บันทึกโดย': 'recorded by', 'เรื่องเดิมซ้ำ': 'repeat issue', 'โพสต์ในกลุ่มปิด': 'Post in the closed group', 'จะปรับอย่างไร': 'How will you improve?', 'จะปรับอย่างไร:': 'How I\'ll improve:',
+  'บันทึก': 'Save', 'กติกา:': 'Rule:', 'ยังไม่มีบันทึก Level Up': 'No Level Up records yet',
+  'ถ้าได้บันทึก Level Up ให้เขียนทบทวนตัวเอง + อัดคลิป แล้วโพสต์ในกลุ่มปิด (เรื่องเดิมซ้ำเขียนมากขึ้น)': 'If you get a Level Up record, write a self-review + record a clip, then post in the closed group (repeat issues need more writing)',
+  'เริ่มนับเดือนใหม่ทุกวันที่ 1': 'the monthly count resets on the 1st',
+  /* แอดมิน */
+  'ปิดยอดรายวัน': 'Daily close', 'ปิดยอดครบแล้ว': 'All days closed', 'จ่ายเงิน': 'Payments', 'จ่ายรายสัปดาห์': 'Weekly pay', 'กำหนดวันจ่ายเงิน': 'set payday', 'เบิกล่วงหน้า': 'advances',
+  'ไอเดีย / Token': 'Ideas / Tokens', 'อนุมัติไอเดีย': 'Approve ideas', 'อันดับ Token': 'Token ranking', 'บันทึก Level Up': 'Record Level Up', 'โพสต์แล้ว': 'Posted',
+  'เพิ่ม/แก้ไขคนในทีม': 'Add/edit team members', 'เบอร์โทร': 'Phone', 'ตั้งค่า': 'Settings', 'LINE': 'LINE', 'วันพระ/วันหยุด': 'holy days/holidays', 'เป้า Level Up': 'Level Up goal', 'เงินและเวลา': 'pay & time',
+  'เฉพาะแอดมิน': 'Admins only', 'วันนี้งานออฟฟิศสร้างรายได้ไหม?': 'Did office work earn revenue today?', 'ทีมตกลงกันในประชุมช่วงค่ำ': 'Agreed in the evening meeting',
+  'ใช้กับทุกคนที่ทำงานออฟฟิศวันนี้': 'applies to everyone in the office today', 'สร้างรายได้ (40/360)': 'Revenue (40/360)', 'ไม่ได้สร้าง (20/380)': 'No revenue (20/380)',
+  'แก้': 'Edit', 'ประเภทวัน:': 'Day type:', 'อัตโนมัติ': 'Auto', '+ เพิ่มเวลา': '+ Add time', '+ เวลา': '+ Time', 'ไม่มีข้อมูลวันนี้': 'No data today',
+  'รวมเงินสดวันนี้': 'Total cash today', 'รวมเงินทิพย์วันนี้': 'Total virtual today', 'ยืนยันและปิดยอดวันนี้': 'Confirm and close this day', 'ปิดยอดอีกครั้ง (อัปเดต)': 'Close again (update)',
+  'แก้หลังยืนยัน': 'edited after confirming', 'กดปิดยอดอีกครั้ง': 'close again', 'รับทราบแล้ว': 'acknowledged', 'วันก่อน': 'Previous day', 'วันถัดไป': 'Next day',
+  'กำหนดเองแต่ละครั้ง': 'Set each time', 'ขึ้นในปฏิทินของทีมและแจ้งเตือนทุกคน': 'shows in the team calendar and notifies everyone', 'ยังไม่ได้กำหนดวันจ่าย': 'No payday set',
+  'ปิดยอดก่อน': 'Close days first', 'ไม่มียอด': 'Nothing due', 'ยอดที่ยังไม่จ่าย': 'Unpaid total', 'บันทึกเบิกล่วงหน้า': 'Record an advance',
+  'ยอดคำนวณจากสูตรเดิม': 'Amounts use the existing formula', 'เบิกล่วงหน้าหักให้แล้ว': 'advances already deducted',
+  'รอพิจารณา': 'Pending review', 'ไม่มีไอเดียที่รอพิจารณา': 'No ideas waiting', 'ไม่ผ่าน': 'Not approved', 'ผ่าน': 'Approved', 'อันดับ Token ของทีม': 'Team Token ranking',
+  'ให้ / หัก Token': 'Give / deduct Tokens', 'พิจารณาล่าสุด': 'Recently decided', 'กติกาเดิม: ส่งไอเดียหักค่าเสนอ ผ่านแล้วคืน + รางวัล': 'Existing rule: proposing costs a fee; approved ideas get it back + a reward',
+  'ใคร': 'Who', 'เรื่อง': 'Topic', 'เรื่องเดิมซ้ำไหม': 'Repeat issue?', 'ครั้งแรก': 'First time', 'รายการล่าสุด': 'Recent', 'ยังไม่มีบันทึก': 'No records yet',
+  'กด "โพสต์แล้ว" เมื่อเจ้าตัวโพสต์ทบทวนในกลุ่มปิดแล้ว': 'Tap "Posted" once they\'ve posted their review in the closed group', 'เช่น ไม่แจ้งลาล่วงหน้า': 'e.g. didn\'t give leave notice',
+  'แอดมิน': 'Admin', 'ยังไม่มีเบอร์': 'no phone', 'LINE ยังไม่ผูก': 'LINE not linked', 'LINE ผูกแล้ว': 'LINE linked', 'ปิดใช้งาน': 'Inactive', 'เพิ่มคนในทีม': 'Add team member',
+  'ชื่อเล่น': 'Nickname', 'PIN (4–6 หลัก ห้ามซ้ำ)': 'PIN (4–6 digits, unique)', 'เช่น 081-234-5678': 'e.g. 081-234-5678', 'มูลค่าวันหน้างาน (บาท/วัน)': 'On-site day value (THB/day)', 'เช่น 500 หรือ 400': 'e.g. 500 or 400',
+  'เป้าช่วงค่ำ (วัน/สัปดาห์)': 'Evening goal (days/week)', 'สิทธิ์': 'Role', 'สถานะ': 'Status', 'ใช้งาน': 'Active', 'คนใหม่เริ่มที่ 100 Token': 'New members start with 100 Tokens',
+  'วันพระ / วันหยุดราชการ': 'Holy days / public holidays', 'กรอกล่วงหน้า': 'Enter ahead of time', 'ขึ้นในปฏิทินของทุกคน': 'shows in everyone\'s calendar', 'เพิ่ม': 'Add', 'ชื่อวันหยุด เช่น วันรัฐธรรมนูญ': 'Holiday name, e.g. Constitution Day',
+  'Token: ยังไม่ได้ใส่': 'Token: not set', 'Token: ใส่แล้ว': 'Token: set', 'กลุ่ม: ยังไม่เชื่อม': 'Group: not linked', 'กลุ่ม: เชื่อมแล้ว': 'Group: linked',
+  'วาง Channel access token (บอทลงเวลา)': 'Paste Channel access token (time bot)', 'เปลี่ยน Channel access token (บอทลงเวลา)': 'Change Channel access token (time bot)', 'บันทึก token': 'Save token',
+  'Token ของ LINE เจ้าของวางเองในช่องนี้ ไม่ต้องส่งในแชท': 'The owner pastes the LINE token here — never send it in a chat', 'Webhook URL สำหรับ LINE Developers:': 'Webhook URL for LINE Developers:',
+  'เปลี่ยนกลุ่ม LINE': 'Change LINE group', 'ดึงบอทเข้ากลุ่มทีม แล้วพิมพ์อะไรก็ได้ในกลุ่ม ระบบจะจำกลุ่มเอง': 'Add the bot to the team group and type anything there — the system remembers the group',
+  'วาง token จาก LINE Developers': 'Paste the token from LINE Developers', 'เปิด Google Sheets': 'Open Google Sheets', 'บันทึกการตั้งค่า': 'Save settings',
+  'เงินสดและมูลค่าวัน': 'Cash & day value', 'เวลา': 'Time', 'Token และไอเดีย': 'Tokens & ideas', 'Level Up (กติกา)': 'Level Up (rules)', 'แจ้งเตือน LINE': 'LINE reminders', 'ทั่วไป': 'General',
+  'ชื่อบริษัท': 'Company name', 'เงินสด วันหน้างาน (บาท)': 'Cash, on-site day (THB)', 'เงินสด วันออฟฟิศ ที่สร้างรายได้ (บาท)': 'Cash, office day with revenue (THB)', 'เงินสด วันออฟฟิศ ที่ไม่ได้สร้างรายได้ (บาท)': 'Cash, office day without revenue (THB)',
+  'มูลค่าเต็มวัน วันออฟฟิศ (บาท)': 'Full-day value, office day (THB)', 'ชั่วโมงเต็มวัน': 'Hours in a full day', 'นับเป็นวันหน้างาน เมื่อลงหน้างานตั้งแต่ (ชั่วโมง)': 'Counts as on-site day from (hours on-site)',
+  'ได้เงินสดเมื่อทำงานตั้งแต่ (ชั่วโมง) 0 = ทำเท่าไหร่ก็ได้': 'Cash paid from (hours worked), 0 = any', 'ค่าตอบแทนช่วงค่ำ ต่อชั่วโมง (0 = บันทึกชั่วโมงอย่างเดียว)': 'Evening rate per hour (0 = record hours only)',
+  'เวลาเข้างาน': 'Start time', 'พักกลางวัน เริ่ม': 'Lunch start', 'พักกลางวัน สิ้นสุด': 'Lunch end', 'เลิกงาน / เริ่มนับช่วงค่ำ': 'End of day / evening starts', 'ระบบปิดงานให้อัตโนมัติ ถ้าลืมกดเลิกงาน': 'Auto clock-out if someone forgets',
+  'ค่าเสนอไอเดีย (Token)': 'Idea fee (Tokens)', 'รางวัลไอเดียผ่าน (Token) ค่าเริ่มต้น': 'Default reward for approved ideas (Tokens)', 'โอน Token ให้เพื่อนได้สูงสุดต่อเดือน (0 = ไม่จำกัด)': 'Max Tokens sent to friends per month (0 = no limit)',
+  'Level Up ครั้งแรก หัก Token': 'Level Up first time, Token deduction', 'Level Up เรื่องเดิมซ้ำ หัก Token': 'Level Up repeat, Token deduction', 'Level Up ครั้งแรก เขียนทบทวน (หน้า)': 'Level Up first time, review pages',
+  'Level Up เรื่องเดิมซ้ำ เขียนทบทวน (หน้า)': 'Level Up repeat, review pages', 'คลิปทบทวนตัวเอง (นาที)': 'Self-review clip (minutes)', 'เป้าวันต่อเนื่อง Level Up (วัน)': 'Level Up streak goal (days)',
+  'ลิงก์กลุ่ม LINE ทีม (ปุ่มบนหน้าแรก)': 'Team LINE group link (Home button)', 'เตือนในกลุ่ม LINE คนที่ยังไม่ลงเวลา (เวลา หรือเว้นว่าง = ไม่เตือน)': 'Remind people who haven\'t clocked in (time, or blank = off)',
+  'เตือนในกลุ่ม LINE ให้กดเลิกงาน (เวลา หรือเว้นว่าง)': 'Remind the group to clock out (time or blank)', 'ส่งการ์ดปิดยอดให้แอดมินทาง LINE (เวลา หรือเว้นว่าง)': 'Send the daily-close card to admins on LINE (time or blank)',
+  'ลิงก์แอปแบบติดตั้ง (GitHub Pages)': 'Installable app link (GitHub Pages)', 'ลบแล้ว': 'Deleted', 'แตะ "ลบ" อีกครั้งเพื่อยืนยัน': 'Tap "Delete" again to confirm',
+  'เพิ่มเวลา': 'Add time', 'แก้เวลา': 'Edit time', 'เริ่ม': 'Start', 'สิ้นสุด': 'End', 'ระบบเก็บประวัติการแก้ไขทุกครั้ง': 'Every edit is logged', 'ลบช่วงเวลานี้': 'Delete this time entry',
+  'จำนวนเงิน (บาท)': 'Amount (THB)', 'หมายเหตุ': 'Note', 'จำนวน (ติดลบ = หัก)': 'Amount (negative = deduct)', 'เช่น 5 หรือ -2': 'e.g. 5 or -2', 'เหตุผล': 'Reason', 'เช่น ผ่านการประเมินเดือนนี้': 'e.g. passed this month\'s review',
+  'ไอเดียผ่าน ': 'Idea approved', 'ไอเดียไม่ผ่าน': 'Idea not approved', 'รางวัล Token (เว้นว่าง = ค่าเริ่มต้น)': 'Token reward (blank = default)', 'ค่าเสนอไอเดียจะคืนให้อัตโนมัติ': 'The idea fee is refunded automatically',
+  'ความเห็นถึงเจ้าของไอเดีย': 'Comment to the idea owner', 'บันทึกแล้ว': 'Saved', 'ปิดยอดแล้ว': 'Day closed', 'บันทึกจ่ายแล้ว': 'Marked as paid', 'บันทึกเบิกแล้ว': 'Advance recorded',
+  'บันทึก Level Up แล้ว': 'Level Up recorded', 'บันทึกว่าโพสต์แล้ว': 'Marked as posted', 'ใส่เรื่องก่อน': 'Enter a topic first', 'เพิ่มในปฏิทินแล้ว': 'Added to the calendar',
+  'บันทึกวันจ่ายเงินแล้ว': 'Payday saved', 'บันทึก LINE token แล้ว': 'LINE token saved', 'ล้างกลุ่มแล้ว ดึงบอทเข้ากลุ่มใหม่ได้เลย': 'Group cleared — add the bot to the new group', 'บันทึกการตั้งค่าแล้ว': 'Settings saved',
+  'มีคนขอทบทวนยอด': 'Review requested', 'ดูในหน้าปิดยอดรายวัน': 'see Daily close',
+  /* ทีม / Contact / ฉัน */
+  'ทุกคนเห็นเงินเดือนทิพย์และ Token ของกันและกัน (โปร่งใสแบบหุ้นส่วน)': 'Everyone sees each other\'s virtual salary and Tokens (partner-style transparency)',
+  'เงินเดือนทิพย์สะสม': 'Virtual salary saved', 'Token': 'Tokens', 'ชั่วโมงสัปดาห์นี้': 'Hours this week', 'ช่วงค่ำสัปดาห์นี้': 'Evenings this week', 'Level Up เดือนนี้': 'Level Up this month', 'ดูสลิปสัปดาห์นี้': 'View this week\'s slip',
+  'ค้นหาด้วยชื่อ หรือเบอร์โทร': 'Search by name or phone', 'แอดมินกรอกเบอร์ในหน้า การดำเนินการ > ทีม': 'Admins add phone numbers under Actions > Team', 'ไม่พบรายชื่อ': 'No contacts found',
+  'คัดลอกเบอร์': 'Copy number', 'โทร': 'Call', 'คัดลอกเบอร์แล้ว': 'Number copied',
+  'โปรไฟล์ของฉัน': 'My profile', 'ประวัติเงินรายสัปดาห์ ลา/ป่วย ไอเดีย': 'Weekly pay, leave and ideas history', 'Portfolio': 'Portfolio', 'ผลงานและสถิติการทำงาน': 'Achievements and work stats', 'ภาษา': 'Language',
+  'ไทย / English': 'Thai / English', 'ออกจากระบบ': 'Sign out', 'ภาษาที่เลือกจำไว้ในเครื่องนี้': 'Your language is remembered on this phone', 'ข้อความที่คนพิมพ์เอง (ชื่อไอเดีย หมายเหตุ) แสดงตามที่พิมพ์': 'text people typed (idea titles, notes) stays as typed',
+  'เงินรายสัปดาห์': 'Weekly pay', 'ไอเดีย': 'Ideas', 'ยังไม่มีประวัติการลา': 'No leave history', 'ยังไม่มีไอเดีย': 'No ideas yet',
+  /* Portfolio / Learn */
+  'สถิติการทำงาน': 'Work stats', 'วันทำงาน': 'Work days', 'ชั่วโมงทำงานรวม (ปิดยอดแล้ว)': 'Total hours (closed days)', 'ช่วงค่ำ: สัปดาห์ที่เข้าครบเป้า (6 สัปดาห์ล่าสุด)': 'Evening goal met (last 6 weeks)',
+  'การเรียนรู้': 'Learning', 'ดูแล้ว (เรื่อง)': 'Watched', 'แชร์ให้ทีม': 'Shared', 'แยกตามหมวด': 'By category', 'ความรู้ทุเรียน': 'Durian', 'ความรู้เรื่องออนไลน์': 'Online', 'ความรู้ Mindset': 'Mindset', 'ความรู้ AI': 'AI', 'อื่น ๆ': 'Other',
+  'ผลงานและรางวัล': 'Achievements & rewards', 'ไอเดียที่ผ่าน': 'Approved ideas', 'Token จากผลงาน': 'Tokens earned', 'ไม่แสดงยอดเงิน (อยู่ใน Wallet) และไม่แสดง Level Up': 'Pay is not shown here (see Wallet), nor Level Up',
+  'ไอเดีย:': 'Idea:', 'หน้าหลัก': 'Stories', 'คอร์สเรียน': 'Courses', 'สร้างสตอรี่': 'Create story', 'มาเริ่มสร้างสตอรี่กันเลย!': 'Let\'s create a story!',
+  'เล่าสั้น ๆ ว่าช่วงค่ำวันนี้เรียนอะไร ได้อะไร ให้ทีมเห็นด้วยกัน': 'Share what you learned this evening with the team', 'เปิดลิงก์': 'Open link', 'ยังไม่มีลิงก์ในหมวดนี้ · กด "แชร์ลิงก์" เพื่อเพิ่ม': 'No links in this category yet · tap "Share link" to add one',
+  'เว็บไซต์': 'Website', 'แชร์โดย': 'Shared by', 'ยังไม่มีคนดู': 'No one yet', 'เปิด': 'Open', 'ดูแล้ว': 'Watched',
+  'ทุกคนแชร์ได้': 'Anyone can share', 'ทุกคนเห็นว่าใครดูอะไร': 'everyone sees who watched what', 'กด "ดูแล้ว" ยังไม่ได้ Token': '"Watched" doesn\'t earn Tokens yet', 'แชร์ลิงก์': 'Share link',
+  'ใครดูแล้วบ้าง': 'Who watched', 'แชร์ลิงก์ความรู้': 'Share a learning link', 'ลิงก์ (YouTube หรือคอร์สฟรี)': 'Link (YouTube or a free course)', 'ชื่อเรื่อง': 'Title', 'หมวด': 'Category',
+  'ได้อะไรจากเรื่องนี้': 'What did you get from it?', 'ได้อะไรจากเรื่องนี้ (1 บรรทัด)': 'What did you get from it? (1 line)', 'เช่น วิธีตัดแต่งกิ่งทุเรียน': 'e.g. How to prune durian trees',
+  'เขียนสั้น ๆ ให้ทีมอยากกดดู': 'A short line so the team wants to watch', 'บันทึกว่าดูแล้ว': 'Mark as watched', 'เช่น ได้วิธีเช็คโคนต้นก่อนใส่ปุ๋ย': 'e.g. learned to check the trunk base before fertilizing',
+  'ทุกคนในทีมเห็นสิ่งที่เขียน · ยังไม่ได้ Token': 'The whole team sees what you write · no Tokens yet', 'วันนี้เรียนอะไร ได้อะไร': 'What did you learn today?',
+  'เช่น เรียนตัดต่อคลิป ได้วิธีใส่ซับให้อ่านง่าย': 'e.g. learned video editing and readable subtitles', 'ลิงก์ (ไม่บังคับ)': 'Link (optional)', 'โพสต์': 'Post',
+  'แชร์ให้ทีมแล้ว': 'Shared with the team', 'โพสต์สตอรี่แล้ว': 'Story posted', 'กรุณาวางลิงก์ที่ขึ้นต้นด้วย https://': 'Please paste a link starting with https://', 'กรุณาใส่ชื่อเรื่อง': 'Please enter a title',
+  'เขียนว่าวันนี้เรียนอะไร': 'Write what you learned today', 'ลิงก์ต้องขึ้นต้นด้วย https://': 'Links must start with https://', 'แชร์ให้ทีม ': 'Share with team', 'ไม่พบลิงก์': 'Link not found',
+  /* แจ้งเตือน */
+  'อ่านทั้งหมด': 'Mark all read', 'อ่านครบแล้ว': 'All read', 'ยังไม่มีการแจ้งเตือน': 'No notifications yet', 'รอทบทวน': 'awaiting review', 'ไอเดียของ': 'Idea by',
+  'แจ้งเตือนในแอป ไม่ใช้โควตาข้อความ LINE': 'In-app notifications, no LINE message quota used', 'แตะเพื่อไปหน้านั้น': 'tap to open',
+  /* ไอเดีย / โอน */
+  'เสนอไอเดีย': 'Propose idea', 'ไอเดียของฉันที่รอพิจารณา': 'My ideas awaiting review', 'เสนอโดย': 'Proposed by', 'ผ่านเมื่อ': 'Approved on', 'หัวข้อ': 'Title', 'รายละเอียด': 'Details',
+  'ส่งไอเดีย': 'Submit idea', 'เช่น ระบบน้ำหยดแปลงใหม่': 'e.g. drip irrigation for the new plot', 'ทำอะไร ได้ประโยชน์อะไร': 'What is it and how does it help?', 'ถ้าผ่านได้คืนพร้อมรางวัล': 'refunded with a reward if approved',
+  'ส่งไอเดียแล้ว รอพิจารณา': 'Idea sent, awaiting review', 'โอน Token ให้เพื่อน': 'Send Tokens to a friend', 'ให้ใคร': 'To', 'จำนวน Token': 'Tokens', 'ขอบคุณเรื่อง': 'Thanks for', 'เช่น 1': 'e.g. 1', 'เช่น ช่วยขนของ': 'e.g. helping carry things',
+  'โอน': 'Send', 'โอนแล้ว': 'Sent', 'Token ไม่พอ': 'Not enough Tokens', 'ใส่จำนวน Token': 'Enter an amount', 'ใส่หัวข้อไอเดีย': 'Enter an idea title', 'Token ไม่พอจ่ายค่าเสนอไอเดีย': 'Not enough Tokens for the idea fee',
+  'ขอทบทวนยอด': 'Ask to review', 'บอกแอดมินว่าไม่ตรงตรงไหน': 'Tell the admin what doesn\'t match', 'เช่น วันนั้นลงหน้างานถึงบ่ายสาม': 'e.g. I was on-site until 3 pm that day', 'ส่ง': 'Send',
+  'รับทราบแล้ว ': 'Acknowledged', 'ส่งคำขอทบทวนให้แอดมินแล้ว': 'Review request sent to the admin', 'ยังไม่ได้ปิดยอดวันนี้': 'This day isn\'t closed yet',
+  'ยังไม่ได้กดเข้างาน': 'You haven\'t clocked in', 'เวลาไม่ถูกต้อง': 'Invalid time', 'ไม่พบรายการนี้': 'Record not found', 'ไม่พบคนนี้': 'Person not found', 'ใส่ชื่อ': 'Enter a name',
+  'PIN ต้องเป็นตัวเลข 4–6 หลัก': 'PIN must be 4–6 digits', 'PIN นี้มีคนใช้แล้ว': 'This PIN is already in use', 'มีแอดมินแล้ว ให้เข้าสู่ระบบตามปกติ': 'An admin already exists — sign in normally', 'เลือกวันที่': 'Choose a date', 'เลือกประเภทวัน': 'Choose a day type'
+};
+EN['รับทราบแล้ว'] = 'Acknowledged'; EN['ทั้งหมด'] = 'All'; EN['รายชื่อ'] = 'Contacts';
+EN_PRX = [
+  [/^(.+) \((\d+)\)$/, function (m, a, n) { var t = T(a); return t === a ? m : t + ' (' + n + ')'; }],
+  [/^✓ เข้างาน (\S+) (\S+)$/, function (m, t, h) { return '✓ Clocked in · ' + T(t) + ' ' + h; }],
+  [/^✓ เปลี่ยนเป็น (.+)$/, function (m, t) { return '✓ Switched to ' + T(t); }],
+  [/^เปลี่ยนเป็น(.+)$/, function (m, t) { return 'Switch to ' + T(t); }],
+  [/^(เข้างาน|เลิกงาน|เปลี่ยนงาน) (\d\d:\d\d)$/, function (m, a, h) { return { 'เข้างาน': 'Clocked in', 'เลิกงาน': 'Clocked out', 'เปลี่ยนงาน': 'Switched' }[a] + ' ' + h; }],
+  [/^ตั้งแต่ (.+)$/, 'since $1'], [/^วันนี้ทำไปแล้ว (.+)$/, 'Worked today: $1'], [/^วันนี้คิดแล้ว (.+)$/, 'Counted today: $1'],
+  [/^วันนี้แจ้ง(.+)แล้ว$/, function (m, k) { return 'Requested ' + T(k) + ' today'; }],
+  [/^วันนี้แจ้ง(.+)ไว้$/, function (m, k) { return 'You requested ' + T(k) + ' today'; }],
+  [/^ถ้ากดเข้างาน ระบบจะยกเลิกการลาวันนี้ให้$/, 'clocking in cancels today\'s leave'],
+  [/^ประมาณ เงินสด (.+)$/, 'est. cash $1'], [/^ทิพย์ (.+?)(?: \(รอแอดมินยืนยัน\))?$/, function (m, a) { return 'virtual ' + a + (/รอแอดมิน/.test(m) ? ' (awaiting admin)' : ''); }],
+  [/^ทิพย์สะสม (.+)$/, 'virtual saved $1'], [/^สะสม (.+)$/, 'saved $1'], [/^\+(.+) รอยืนยัน$/, '+$1 pending'], [/^ยกมาจากระบบเดิม (.+)$/, 'carried over $1'],
+  [/^หักเบิก (.+)$/, 'advance −$1'], [/^จ่ายแล้ว (.+) บาท$/, 'Paid $1 THB'], [/^(.+) บาท$/, '$1 THB'],
+  [/^เงินสด (\S+)(?: − เบิก (.+))?$/, function (m, a, b) { return 'Cash ' + a + (b ? ' − advance ' + b : ''); }],
+  [/^เบิก (.+)$/, 'Advance $1'], [/^ยอด (.+)$/, 'Day total $1'], [/^สัปดาห์นี้ \((.+)\)$/, 'This week ($1)'], [/^สัปดาห์ (.+)$/, 'Week $1'], [/^สลิป (.+)$/, 'Slip $1'],
+  [/^สัปดาห์นี้$/, 'This week'], [/^รอปิดยอด (\d+) วัน$/, 'awaiting close: $1 d'], [/^ยังไม่ปิดยอด (\d+) วัน$/, 'not closed: $1 d'], [/^วันที่ยังไม่ปิดยอด (\d+) วัน$/, '$1 days not closed'],
+  [/^ยังไม่ปิด (.+)$/, 'Not closed $1'], [/^ช่วงค่ำ (\d+)\/(\d+)(?: วัน)?$/, 'Evening $1/$2'], [/^ช่วงค่ำ (\d+) วัน$/, 'Evening $1 d'], [/^(\d+)\/(\d+) วัน$/, '$1/$2 days'],
+  [/^ช่วงค่ำหลัง (.+)$/, 'evening session after $1'], [/^ช่วงค่ำ (.+)$/, 'evening $1'], [/^ค่ำ (.+)$/, 'evening $1'],
+  [/^หน้างาน (.+)$/, function (m, a) { return 'On-site ' + T(a); }], [/^ลงหน้างาน (.+)$/, 'On-site $1'], [/^ออฟฟิศ (.+)$/, 'Office $1'], [/^ลา (\d+)$/, 'Leave $1'],
+  [/^(ลากิจ|ลาป่วย|ลาพักร้อน|ลาคลอด|ลาอื่น ๆ) (.+)$/, function (m, k, r) { return T(k) + ' ' + r; }],
+  [/^แจ้ง(ลากิจ|ลาป่วย|ลาพักร้อน|ลาคลอด|ลาอื่น ๆ) (.+)$/, function (m, k, r) { return 'requested ' + T(k) + ' ' + r; }],
+  [/^เข้าครบ (\d+) วันในสัปดาห์ มีสิทธิ์ได้พิจารณาเบี้ยขยัน$/, 'Reach $1 evenings in a week to be considered for the diligence bonus'],
+  [/^รวม (\d+) วัน$/, 'Total $1 days'], [/^(\d+) วัน$/, '$1 days'], [/^(\d+) ครั้ง$/, '$1 times'],
+  [/^เดือนนี้มี (\d+) บันทึก$/, '$1 record(s) this month'], [/^อีก (\d+) วัน ถึงเป้า (\d+) วัน$/, '$1 more days to the $2-day goal'], [/^ถึงเป้า (\d+) วันแล้ว 🎉$/, '$1-day goal reached 🎉'],
+  [/^เขียนทบทวนตัวเอง (\d+) หน้า$/, 'Write a $1-page self-review'], [/^อัดคลิป (.+)$/, 'Record a $1 clip'],
+  [/^สิ่งที่ต้องทำ: เขียนทบทวนตัวเอง (\d+) หน้า \+ คลิป (.+) แล้วโพสต์ในกลุ่มปิด$/, 'To do: $1-page self-review + $2 clip, then post in the closed group'],
+  [/^Level Up \(เรื่องเดิมซ้ำ\)$/, 'Level Up (repeat)'],
+  [/^รอพิจารณา (\d+) ไอเดีย$/, '$1 idea(s) to review'], [/^รอโพสต์ทบทวน (\d+) รายการ$/, '$1 awaiting review post'], [/^มีคนขอทบทวนยอด (\d+) รายการ$/, '$1 pay review request(s)'],
+  [/^มูลค่าวันหน้างาน (.+)$/, 'On-site day value $1'], [/^ผ่าน \+(.+)$/, 'Approved +$1'], [/^ผ่าน · \+(.+) Token$/, 'Approved · +$1 Tokens'],
+  [/^ผูกบัญชีแล้ว (\d+) คน$/, '$1 linked'], [/^เริ่มงาน (.+)$/, 'Started $1'], [/^เดือนนี้ \(ก่อนหน้า (\d+)\)$/, 'This month (prev. $1)'],
+  [/^ดูแล้ว (\d+) คน$/, 'Watched by $1'], [/^ยังไม่อ่าน (\d+) รายการ$/, '$1 unread'], [/^วันนี้ (\d\d:\d\d)$/, 'Today $1'], [/^วันนี้ \((.+)\)$/, 'Today ($1)'],
+  [/^วันจ่ายเงิน (.+)$/, 'Payday $1'], [/^แชร์ลิงก์ใหม่ในหมวด(.+):$/, function (m, c) { return 'shared a new link in ' + T(c) + ':'; }],
+  [/^ผ่านแล้ว(?: \+(.+) Token)?:$/, function (m, n) { return 'was approved' + (n ? ' +' + n + ' Tokens' : '') + ':'; }],
+  [/^โทรหา (.+)$/, 'Call $1'], [/^ลาวันที่ (.+)$/, 'Request leave on $1'], [/^ค่าเสนอไอเดีย (.+) Token$/, 'Idea fee $1 Tokens'], [/^เสนอไอเดีย \((.+)\)$/, 'Propose idea ($1)'],
+  [/^ส่งรายการที่รอไว้ (\d+) รายการ$/, 'sent $1 pending item(s)'], [/^มีปัญหา: (.+)$/, 'problem: $1'], [/^รอส่ง (\d+) รายการ$/, '$1 pending'],
+  [/^\+(\S+) รายการ$/, '+$1 items'], [/^(\d+) รายการ$/, '$1 items'], [/^รับทราบแล้ว$/, 'Acknowledged'],
+  [/^ยังมีคนไม่ได้กดเลิกงาน: (.+)$/, 'Still working (not clocked out): $1'], [/^วันที่ (.+) แจ้งลาไปแล้ว$/, 'Leave already requested on $1'],
+  [/^เข้างานอยู่แล้ว ตั้งแต่ (.+)$/, 'Already clocked in since $1'], [/^ตอนนี้ทำ(.+)อยู่แล้ว$/, function (m, t) { return 'Already working ' + T(t); }],
+  [/^ค่า "(.+)" ต้องเป็นตัวเลข$/, function (m, l) { return '"' + T(l) + '" must be a number'; }], [/^ค่า "(.+)" ต้องเป็นเวลา(.*)$/, function (m, l) { return '"' + T(l) + '" must be a time'; }],
+  [/^(.+) ยังมีวันที่ไม่ได้ปิดยอด (\d+) วัน$/, '$1 still has $2 unclosed day(s)'], [/^(.+) มี(วันพระ|วันหยุดราชการ|วันจ่ายเงิน)อยู่แล้ว$/, function (m, d, k) { return d + ' already has a ' + T(k); }],
+  [/^ทำไปแล้ว$/, 'done'], [/^ตอนนี้ \((.+)\)$/, 'now ($1)'],
+  [/^เดือนนี้โอนได้อีก (.+) Token$/, 'You can send $1 more Tokens this month'], [/^ส่งใบลาแล้ว$/, 'Leave submitted'], [/^ลาวันนี้$/, 'Request leave']
+];
+EN_PH = [['ยังไม่มีเบอร์', 'no phone']];
+
+/* /EN-DICT */
+var TH_RE = /[\u0E00-\u0E7F]/;
+function trPart(p) {
+  var k = p.trim();
+  if (!k || !TH_RE.test(k)) return p;
+  if (EN[k] != null) return p.replace(k, EN[k]);
+  for (var i = 0; i < EN_PRX.length; i++) { var m = k.match(EN_PRX[i][0]); if (m) return p.replace(k, typeof EN_PRX[i][1] === 'function' ? EN_PRX[i][1].apply(null, m) : k.replace(EN_PRX[i][0], EN_PRX[i][1])); }
+  return p;
+}
+function trStr(t) {
+  if (S.lang !== 'en' || !t || !TH_RE.test(t)) return t;
+  var k = t.trim();
+  if (EN[k] != null) return t.replace(k, EN[k]);
+  var o = t;
+  for (var j = 0; j < EN_RX.length; j++) o = o.replace(EN_RX[j][0], EN_RX[j][1]);
+  if (!TH_RE.test(o)) return o;
+  o = o.split(' · ').map(trPart).join(' · ');
+  for (var i = 0; i < EN_PH.length; i++) if (o.indexOf(EN_PH[i][0]) >= 0) o = o.split(EN_PH[i][0]).join(EN_PH[i][1]);
+  return o;
+}
+function i18n(root) {
+  if (S.lang !== 'en' || !root) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+  while ((n = w.nextNode())) { if (!n.parentNode.closest('[data-nt],textarea')) list.push(n); }
+  list.forEach(function (x) { var v = trStr(x.nodeValue); if (v !== x.nodeValue) x.nodeValue = v; });
+  Array.prototype.forEach.call(root.querySelectorAll('[placeholder],[aria-label]'), function (e) {
+    ['placeholder', 'aria-label'].forEach(function (a) { if (e.hasAttribute(a)) e.setAttribute(a, trStr(e.getAttribute(a))); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('option'), function (e) { if (!e.closest('[data-nt]')) e.textContent = trStr(e.textContent); });
+}
+
+VIEWS = { home: homeView, leave: leaveView, eve: eveView, wallet: walletView, cal: calView, docs: docsView, yc: ycView, admin: adminView, port: portView, learn: learnView, ideas: ideasView,
+  team: teamView, me: meView, prof: profView, contact: contactView, noti: notiView, a_day: aDayView, a_pay: aPayView, a_idea: aIdeaView, a_lvl: aLvlView, a_team: aTeamView, a_set: aSetView };
+start();
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
